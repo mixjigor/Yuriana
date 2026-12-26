@@ -1,0 +1,1 @@
+{"framework":null,"buildCommand":"echo \"window.ENV={apiKey:'$FB_API_KEY',authDomain:'$FB_AUTH_DOMAIN',projectId:'$FB_PROJECT_ID',appId:'$FB_APP_ID'}\" > config.js","outputDirectory":"."}
