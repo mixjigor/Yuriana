@@ -1,11 +1,6 @@
 (()=>{
-let ac,muted=false;
-try{muted=localStorage.getItem('mute')==='1'}catch(e){}
-const b=document.createElement('button');b.id='snd';document.body.append(b);
-const label=()=>b.textContent=muted?'Suara mati':'Suara hidup';label();
-b.onclick=()=>{muted=!muted;label();try{localStorage.setItem('mute',muted?'1':'0')}catch(e){}};
+let ac;
 document.addEventListener('click',()=>{
-if(muted)return;
 ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
 const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
 o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(1500,t+.08);
