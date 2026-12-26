@@ -27,3 +27,8 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;background:linear-grad
 .meteor::after{content:'';position:absolute;bottom:-2px;left:-2px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px #e3b8ff}
 @keyframes fall{to{transform:translateY(125vh)}}
 .stat{display:flex;justify-content:space-between;margin:6px 0;border-bottom:1px solid #ffffff22}
+.top{display:flex;justify-content:space-between;align-items:center}
+.pp{width:auto;padding:0;background:none}
+.ava{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #f3cf85;background:#2a2758;color:#fff;font-size:1.4rem}
+.ava.lg{width:112px;height:112px;font-size:2.6rem}
+.pick{display:block;color:#f3cf85;font-weight:600;padding:10px;cursor:pointer}
