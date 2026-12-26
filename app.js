@@ -19,27 +19,40 @@ on('#in',()=>{const v=val();if(!check(v))return auth('Isi email dan password min
 on('#up',()=>{const v=val(),name=$('#nm').value.trim();if(!check(v)||!name)return auth('Isi nama, email, dan password minimal 8 karakter.');run(async()=>{signingUp=true;try{await fa.createUserWithEmailAndPassword(v.email,v.password);await userRef().set(fresh(name))}finally{signingUp=false}home()})});
 on('#rs',()=>run(async()=>{await fa.sendPasswordResetEmail(val().email);auth('Jika email terdaftar, link reset sudah dikirim.')}));
 }
+let tab='home',level='N5';
 async function home(){
+view('<p class="center">Memuat…</p>');
 let me;
 try{const d=await userRef().get();if(d.exists)me=d.data();else{me=fresh('Pelajar');await userRef().set(me)}}
 catch(e){view(`<p>Gagal memuat: ${esc(e.message)}</p><button id="re">Coba lagi</button>`);return on('#re',home)}
-const best=me.best,h={data:me.history.slice(0,5)};
-const passed=l=>(best[l.id]||0)/l.items.length>=.8;
+render(me);
+}
+function render(me){
+const passed=l=>(me.best[l.id]||0)/l.items.length>=.8;
+const main=LESSONS.filter(l=>l.level!=='Kerja'),job=LESSONS.filter(l=>l.level==='Kerja');
 const done=LESSONS.filter(passed).length,next=LESSONS.find(l=>!passed(l))||LESSONS[0];
 const streak=me.lastDay>=day(1)?me.streak:0;
 const title=id=>esc(LESSONS.find(l=>l.id===id)?.title||id);
-const badges=[[h.data.length,'🌱 Latihan pertama'],[me.xp>=100,'⭐ 100 XP'],[streak>=3,'🔥 Streak 3 hari']].filter(b=>b[0]).map(b=>b[1]).join(', ');
-view(`<h2>こんにちは, ${esc(me.name)}!</h2>
-<div class="card">Level ${Math.floor(me.xp/100)+1} · ${me.xp} XP · 🔥 ${streak} hari<br>Sedang belajar: JLPT N5<progress max="${LESSONS.length}" value="${done}"></progress>${done}/${LESSONS.length} materi lulus</div>
-<div class="card">Materi terakhir: ${h.data[0]?title(h.data[0].lesson):'belum ada'}<br>Rekomendasi: ${esc(next.title)}<button id="go">Lanjutkan belajar</button></div>
-<h2>Materi</h2>${LESSONS.map((l,i)=>`<button class="alt" data-i="${i}">${passed(l)?'✅ ':''}${esc(l.level)}: ${esc(l.title)}</button>`).join('')}
-<div class="card"><b>Pencapaian</b><br>${badges||'Selesaikan latihan pertamamu.'}<br><b>Riwayat</b>${h.data.map(r=>`<br>${title(r.lesson)}: ${r.correct}/${r.total}`).join('')}</div>
-<div class="card">Nama profil<input id="nm" maxlength="40" value="${esc(me.name)}"><button id="sn" class="alt">Simpan nama</button></div>
-<button id="out" class="alt">Keluar</button>`);
-on('#go',()=>study(next));
-app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>study(LESSONS[b.dataset.i]));
+const rows=list=>list.length?list.map(l=>`<button class="row" data-id="${l.id}"><span>${esc(l.title)}<small>${l.items.length} soal</small></span><b>${passed(l)?'✓':'›'}</b></button>`).join(''):'<div class="card">Materi level ini sedang disiapkan.</div>';
+const pages={
+home:()=>`<p class="sub">こんにちは</p><h1>${esc(me.name)}</h1>
+<div class="card hero"><div class="planet"></div><small>Level ${Math.floor(me.xp/100)+1}</small><div class="big">${me.xp} XP</div><progress max="100" value="${me.xp%100}"></progress><small>${100-me.xp%100} XP lagi ke level berikutnya</small></div>
+<div class="stats"><div class="card"><div class="big">${streak}</div>hari streak</div><div class="card"><div class="big">${done}/${LESSONS.length}</div>materi lulus</div></div>
+<div class="card"><small>Misi berikutnya</small><h2>${esc(next.title)}</h2><button data-id="${next.id}">Lanjutkan belajar</button></div>`,
+learn:()=>`<h1>Belajar</h1><div class="chips">${['N5','N4','N3','N2','N1'].map(n=>`<button data-lv="${n}" class="${n===level?'on':''}">${n}</button>`).join('')}</div>${rows(main.filter(l=>l.level===level))}`,
+job:()=>`<h1>Kerja di Jepang</h1><p class="sub">Ungkapan untuk bekerja di restoran</p>${rows(job)}`,
+me:()=>`<h1>Profil</h1><div class="card"><small>Nama</small><input id="nm" maxlength="40" value="${esc(me.name)}"><button id="sn">Simpan nama</button></div>
+<div class="card"><h2>Pencapaian</h2>${[[me.history.length,'Latihan pertama'],[me.xp>=100,'100 XP'],[streak>=3,'Streak 3 hari']].map(x=>`<p class="${x[0]?'':'dim'}">${x[0]?'🏅':'🔒'} ${x[1]}</p>`).join('')}</div>
+<div class="card"><h2>Riwayat latihan</h2>${me.history.slice(0,10).map(r=>`<p>${title(r.lesson)}: ${r.correct}/${r.total}</p>`).join('')||'<p>Belum ada latihan.</p>'}</div><button id="out" class="alt">Keluar</button>`};
+view(pages[tab]()+`<nav>${[['home','🪐','Beranda'],['learn','📖','Belajar'],['job','💼','Kerja'],['me','👤','Profil']].map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}<small>${t[2]}</small></button>`).join('')}</nav>`);
+const each=(q,f)=>app.querySelectorAll(q).forEach(x=>x.onclick=()=>f(x.dataset));
+each('[data-tab]',d=>{tab=d.tab;render(me)});
+each('[data-lv]',d=>{level=d.lv;render(me)});
+each('[data-id]',d=>study(LESSONS.find(l=>l.id===d.id)));
+if(tab==='me'){
 on('#sn',async()=>{const name=$('#nm').value.trim();if(!name)return;try{await userRef().update({name});home()}catch(e){alert(e.message)}});
-on('#out',async()=>{await fa.signOut()});
+on('#out',()=>{tab='home';fa.signOut()});
+}
 }
 function study(l){
 view(`<h2>${esc(l.title)}</h2>${l.items.map(x=>`<div class="card"><div class="jp">${x[0]}</div><b>${x[1]}</b>: ${x[2]}<br>${x[3]}</div>`).join('')}<button id="q">Mulai latihan</button><button id="b" class="alt">Kembali</button>`);
@@ -62,7 +75,7 @@ const gain=await db.runTransaction(async t=>{
 const ref=userRef(),me=(await t.get(ref)).data(),old=me.best[l.id]||0,g=Math.max(score-old,0)*10,today=day(0);
 t.update(ref,{xp:me.xp+g,streak:me.lastDay===today?me.streak:me.lastDay===day(1)?me.streak+1:1,lastDay:today,['best.'+l.id]:Math.max(old,score),history:[{lesson:l.id,correct:score,total:l.items.length,at:Date.now()},...me.history].slice(0,20)});
 return g});
-view(`<h2>Skor ${score}/${l.items.length}</h2><p>+${gain} XP</p><button id="r">Ke dashboard</button>`);on('#r',home);
+view(`<h2>Skor ${score}/${l.items.length}</h2><p>+${gain} XP</p><button id="r">Selesai</button>`);on('#r',home);
 }catch(e){view(`<p class="no">Gagal menyimpan: ${esc(e.message)}</p><button id="r">Coba lagi</button>`);on('#r',()=>save(l,score))}
 }
 fa.onAuthStateChanged(u=>{if(!u)auth();else if(!signingUp)home()});
