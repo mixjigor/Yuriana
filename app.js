@@ -28,6 +28,18 @@ catch(e){view(`<p>Gagal memuat: ${esc(e.message)}</p><button id="re">Coba lagi</
 try{isDev=(await db.collection('admins').doc(fa.currentUser.uid).get()).exists}catch(e){isDev=false}
 render(me);
 }
+function avatar(me,cls){
+return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(me.photo||'')?`<img class="${cls}" src="${me.photo}" alt="Foto profil">`:`<span class="${cls}">${esc(me.name.charAt(0).toUpperCase())}</span>`;
+}
+async function setPhoto(file){
+if(!file)return;
+try{
+const img=await createImageBitmap(file),n=Math.min(img.width,img.height),c=document.createElement('canvas');
+c.width=c.height=192;
+c.getContext('2d').drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,192,192);
+await userRef().update({photo:c.toDataURL('image/jpeg',.8)});home();
+}catch(e){alert('Gagal menyimpan foto: '+e.message)}
+}
 function render(me){
 const passed=l=>(me.best[l.id]||0)/l.items.length>=.8;
 const main=LESSONS.filter(l=>l.level!=='Kerja'),job=LESSONS.filter(l=>l.level==='Kerja');
@@ -36,13 +48,13 @@ const streak=me.lastDay>=day(1)?me.streak:0;
 const title=id=>esc(LESSONS.find(l=>l.id===id)?.title||id);
 const rows=list=>list.length?list.map(l=>`<button class="row" data-id="${l.id}"><span>${esc(l.title)}<small>${l.items.length} soal</small></span><b>${passed(l)?'✓':'›'}</b></button>`).join(''):'<div class="card">Materi level ini sedang disiapkan.</div>';
 const pages={
-home:()=>`<p class="sub">こんにちは</p><h1>${esc(me.name)}</h1>
+home:()=>`<div class="top"><div><p class="sub">こんにちは</p><h1>${esc(me.name)}</h1></div><button class="pp" data-tab="me">${avatar(me,'ava')}</button></div>
 <div class="card hero"><div class="planet"></div><small>Level ${Math.floor(me.xp/100)+1}</small><div class="big">${me.xp} XP</div><progress max="100" value="${me.xp%100}"></progress><small>${100-me.xp%100} XP lagi ke level berikutnya</small></div>
 <div class="stats"><div class="card"><div class="big">${streak}</div>hari streak</div><div class="card"><div class="big">${done}/${LESSONS.length}</div>materi lulus</div></div>
 <div class="card"><small>Misi berikutnya</small><h2>${esc(next.title)}</h2><button data-id="${next.id}">Lanjutkan belajar</button></div>`,
 learn:()=>`<h1>Belajar</h1><div class="chips">${['N5','N4','N3','N2','N1'].map(n=>`<button data-lv="${n}" class="${n===level?'on':''}">${n}</button>`).join('')}</div>${rows(main.filter(l=>l.level===level))}`,
 job:()=>`<h1>Kerja di Jepang</h1><p class="sub">Ungkapan untuk bekerja di restoran</p>${rows(job)}`,
-me:()=>`<h1>Profil</h1>${isDev?'<div class="card dev"><b>Developer</b><br><small>Akun ini terdaftar sebagai developer.</small></div>':''}<div class="card"><small>ID akun (UID)</small><p class="uid">${esc(fa.currentUser.uid)}</p></div><div class="card"><h2>Status Pemain</h2>${(()=>{const lv=Math.floor(me.xp/100)+1,c=me.history.reduce((n,r)=>n+r.correct,0),t=me.history.reduce((n,r)=>n+r.total,0);return[['Gelar',isDev?'Developer':lv>=10?'Kapten Galaksi':lv>=5?'Penjelajah Bintang':'Kadet Angkasa'],['Level',lv],['Total XP',me.xp],['Streak',streak+' hari'],['Materi lulus',done+'/'+LESSONS.length],['Akurasi 20 latihan terakhir',t?Math.round(c/t*100)+'%':'belum ada']].map(x=>`<p class="stat"><span>${x[0]}</span><b>${x[1]}</b></p>`).join('')})()}</div>
+me:()=>`<h1>Profil</h1><div class="center">${avatar(me,'ava lg')}<label class="pick">Ganti foto<input id="ph" type="file" accept="image/*" hidden></label></div>${isDev?'<div class="card dev"><b>Developer</b><br><small>Akun ini terdaftar sebagai developer.</small></div>':''}<div class="card"><small>ID akun (UID)</small><p class="uid">${esc(fa.currentUser.uid)}</p></div><div class="card"><h2>Status Pemain</h2>${(()=>{const lv=Math.floor(me.xp/100)+1,c=me.history.reduce((n,r)=>n+r.correct,0),t=me.history.reduce((n,r)=>n+r.total,0);return[['Gelar',isDev?'Developer':lv>=10?'Kapten Galaksi':lv>=5?'Penjelajah Bintang':'Kadet Angkasa'],['Level',lv],['Total XP',me.xp],['Streak',streak+' hari'],['Materi lulus',done+'/'+LESSONS.length],['Akurasi 20 latihan terakhir',t?Math.round(c/t*100)+'%':'belum ada']].map(x=>`<p class="stat"><span>${x[0]}</span><b>${x[1]}</b></p>`).join('')})()}</div>
 <div class="card"><small>Nama</small><input id="nm" maxlength="40" value="${esc(me.name)}"><button id="sn">Simpan nama</button></div>
 <div class="card"><h2>Pencapaian</h2>${[[me.history.length,'Latihan pertama'],[me.xp>=100,'100 XP'],[streak>=3,'Streak 3 hari']].map(x=>`<p class="${x[0]?'':'dim'}">${x[0]?'🏅':'🔒'} ${x[1]}</p>`).join('')}</div>
 <div class="card"><h2>Riwayat latihan</h2>${me.history.slice(0,10).map(r=>`<p>${title(r.lesson)}: ${r.correct}/${r.total}</p>`).join('')||'<p>Belum ada latihan.</p>'}</div><button id="out" class="alt">Keluar</button>`};
@@ -52,6 +64,7 @@ each('[data-tab]',d=>{tab=d.tab;render(me)});
 each('[data-lv]',d=>{level=d.lv;render(me)});
 each('[data-id]',d=>study(LESSONS.find(l=>l.id===d.id)));
 if(tab==='me'){
+$('#ph').onchange=e=>setPhoto(e.target.files[0]);
 on('#sn',async()=>{const name=$('#nm').value.trim();if(!name)return;try{await userRef().update({name});home()}catch(e){alert(e.message)}});
 on('#out',()=>{tab='home';fa.signOut()});
 }
