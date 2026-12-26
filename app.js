@@ -19,12 +19,13 @@ on('#in',()=>{const v=val();if(!check(v))return auth('Isi email dan password min
 on('#up',()=>{const v=val(),name=$('#nm').value.trim();if(!check(v)||!name)return auth('Isi nama, email, dan password minimal 8 karakter.');run(async()=>{signingUp=true;try{await fa.createUserWithEmailAndPassword(v.email,v.password);await userRef().set(fresh(name))}finally{signingUp=false}home()})});
 on('#rs',()=>run(async()=>{await fa.sendPasswordResetEmail(val().email);auth('Jika email terdaftar, link reset sudah dikirim.')}));
 }
-let tab='home',level='N5';
+let tab='home',level='N5',isDev=false;
 async function home(){
 view('<p class="center">Memuat…</p>');
 let me;
 try{const d=await userRef().get();if(d.exists)me=d.data();else{me=fresh('Pelajar');await userRef().set(me)}}
 catch(e){view(`<p>Gagal memuat: ${esc(e.message)}</p><button id="re">Coba lagi</button>`);return on('#re',home)}
+try{isDev=(await db.collection('admins').doc(fa.currentUser.uid).get()).exists}catch(e){isDev=false}
 render(me);
 }
 function render(me){
@@ -41,7 +42,7 @@ home:()=>`<p class="sub">こんにちは</p><h1>${esc(me.name)}</h1>
 <div class="card"><small>Misi berikutnya</small><h2>${esc(next.title)}</h2><button data-id="${next.id}">Lanjutkan belajar</button></div>`,
 learn:()=>`<h1>Belajar</h1><div class="chips">${['N5','N4','N3','N2','N1'].map(n=>`<button data-lv="${n}" class="${n===level?'on':''}">${n}</button>`).join('')}</div>${rows(main.filter(l=>l.level===level))}`,
 job:()=>`<h1>Kerja di Jepang</h1><p class="sub">Ungkapan untuk bekerja di restoran</p>${rows(job)}`,
-me:()=>`<h1>Profil</h1><div class="card"><small>Nama</small><input id="nm" maxlength="40" value="${esc(me.name)}"><button id="sn">Simpan nama</button></div>
+me:()=>`<h1>Profil</h1>${isDev?'<div class="card dev"><b>Developer</b><br><small>Akun ini terdaftar sebagai developer.</small></div>':''}<div class="card"><small>ID akun (UID)</small><p class="uid">${esc(fa.currentUser.uid)}</p></div><div class="card"><small>Nama</small><input id="nm" maxlength="40" value="${esc(me.name)}"><button id="sn">Simpan nama</button></div>
 <div class="card"><h2>Pencapaian</h2>${[[me.history.length,'Latihan pertama'],[me.xp>=100,'100 XP'],[streak>=3,'Streak 3 hari']].map(x=>`<p class="${x[0]?'':'dim'}">${x[0]?'🏅':'🔒'} ${x[1]}</p>`).join('')}</div>
 <div class="card"><h2>Riwayat latihan</h2>${me.history.slice(0,10).map(r=>`<p>${title(r.lesson)}: ${r.correct}/${r.total}</p>`).join('')||'<p>Belum ada latihan.</p>'}</div><button id="out" class="alt">Keluar</button>`};
 view(pages[tab]()+`<nav>${[['home','🪐','Beranda'],['learn','📖','Belajar'],['job','💼','Kerja'],['me','👤','Profil']].map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}<small>${t[2]}</small></button>`).join('')}</nav>`);

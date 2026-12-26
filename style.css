@@ -19,3 +19,11 @@ progress{width:100%;accent-color:#f3cf85}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#2d2c61f2;border-top:1px solid #ffffff2b;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;margin:0;padding:6px}nav small{display:block;color:inherit}nav button.on{color:#f3cf85;background:#ffffff17}
 .ok{color:#8ff0bb}.no{color:#ffb4c4}
+body{background:#2f3466}
+body::before{content:'';position:fixed;inset:0;z-index:-2;background:linear-gradient(#1c1a4033,#1c1a4066),url(bg.jpg) center/cover}
+.card,.row{background:#2a27588c;backdrop-filter:blur(8px)}
+.dev{border-color:#f3cf85}.uid{word-break:break-all;user-select:all;margin:0}
+.meteor{position:fixed;top:-160px;width:2px;height:130px;z-index:-1;pointer-events:none;border-radius:2px;background:linear-gradient(transparent,#b9a8ff 60%,#fff);box-shadow:0 0 8px #c9a8ff;rotate:14deg;animation:fall linear forwards}
+.meteor::after{content:'';position:absolute;bottom:-2px;left:-2px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px #e3b8ff}
+@keyframes fall{to{transform:translateY(125vh)}}
+#snd{position:fixed;top:8px;right:8px;width:auto;padding:4px 10px;font-size:.75rem;background:#2a2758aa;color:#fff}
