@@ -26,4 +26,4 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;background:linear-grad
 .meteor{position:fixed;top:-160px;width:2px;height:130px;z-index:-1;pointer-events:none;border-radius:2px;background:linear-gradient(transparent,#b9a8ff 60%,#fff);box-shadow:0 0 8px #c9a8ff;rotate:14deg;animation:fall linear forwards}
 .meteor::after{content:'';position:absolute;bottom:-2px;left:-2px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px #e3b8ff}
 @keyframes fall{to{transform:translateY(125vh)}}
-#snd{position:fixed;top:8px;right:8px;width:auto;padding:4px 10px;font-size:.75rem;background:#2a2758aa;color:#fff}
+.stat{display:flex;justify-content:space-between;margin:6px 0;border-bottom:1px solid #ffffff22}
