@@ -28,7 +28,7 @@ const gelarTag=id=>`<span class="gw ${id}"><span class="gelar">${TITLES.find(t=>
 const badge=me=>gelarTag(titleId(me));
 let bag='inv';
 const ITEMS=[
-{id:'frame-naga',name:'Bingkai Naga',price:8000,info:'Bingkai foto profil',img:'frame-naga.png'},
+{id:'frame-naga',name:'Bingkai Naga',price:400,info:'Bingkai foto profil',img:'frame-naga.png'},
 {id:'frame-emas',name:'Bingkai Emas',price:150,info:'Bingkai foto profil'},
 {id:'frame-sakura',name:'Bingkai Sakura',price:200,info:'Bingkai foto profil'},
 {id:'frame-aurora',name:'Bingkai Aurora',price:250,info:'Bingkai foto profil'},
@@ -83,7 +83,7 @@ await userRef().update({photo:c.toDataURL('image/jpeg',.8)});home();
 }catch(e){alert('Gagal menyimpan foto: '+e.message)}
 }
 function render(me){
-adminOn=titleId(me)==='admin';
+adminOn=isDev;
 const passed=l=>(me.best[l.id]||0)/l.items.length>=.8;
 const locked=l=>{const g=LESSONS.filter(x=>x.level===l.level);return !passed(l)&&g.slice(0,g.indexOf(l)).some(x=>!passed(x))};
 const main=LESSONS.filter(l=>l.level!=='Kerja'),job=LESSONS.filter(l=>l.level==='Kerja');
