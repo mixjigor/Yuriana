@@ -103,7 +103,7 @@ const group=level?main.filter(l=>l.level===level):[];
 const babOf=l=>l.bab||Math.floor(group.indexOf(l)/3)+1;
 const babs=[...new Set(group.map(babOf))].sort((x,y)=>x-y);
 const inBab=group.filter(l=>babOf(l)===bab);
-const banner=(small,text)=>`<div class="banner"><small>${small}</small><h2>${esc(text)}</h2></div>`;
+const banner=(small,text)=>`<div class="banner"><div class="say"><small>${small}</small><h2>${esc(text)}</h2></div></div>`;
 const row=(attr,name,info,mark)=>`<button class="row" ${attr}><span>${name}<small>${info}</small></span><b>${mark}</b></button>`;
 let body;
 if(!level)body=banner('Pilih level','Mau belajar apa?')+`<div class="path list">${['N5','N4','N3','N2','N1'].map(n=>{const g=main.filter(l=>l.level===n);return row(`data-lv="${n}"`,'JLPT '+n,g.length?g.filter(passed).length+'/'+g.length+' materi lulus':'Materi sedang disiapkan','›')}).join('')}</div>`;
