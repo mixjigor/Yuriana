@@ -8,6 +8,15 @@ firebase.initializeApp(ENV);
 const fa=firebase.auth(),db=firebase.firestore();
 const userRef=()=>db.collection('users').doc(fa.currentUser.uid);
 const PRICE=100;
+let bag='inv';
+const ITEMS=[
+{id:'frame-emas',name:'Bingkai Emas',price:150,info:'Bingkai foto profil'},
+{id:'frame-sakura',name:'Bingkai Sakura',price:200,info:'Bingkai foto profil'},
+{id:'frame-aurora',name:'Bingkai Aurora',price:250,info:'Bingkai foto profil'},
+{id:'planet',name:'Planet Mini',price:120,info:'Koleksi'},
+{id:'komet',name:'Kristal Komet',price:300,info:'Koleksi langka'}];
+const owned=(me,id)=>(me.items||[]).includes(id);
+const art=t=>`<i class="art ${t.id}"></i>`;
 const fresh=name=>({name,coins:0,cards:0,xp:0,streak:0,lastDay:'',best:{},history:[]});
 const day=d=>new Date(Date.now()-d*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
 let signingUp=false;
@@ -38,6 +47,7 @@ try{isDev=(await db.collection('admins').doc(fa.currentUser.uid).get()).exists}c
 render(me);
 }
 function avatar(me,cls){
+if(ITEMS.some(t=>t.id===me.equip))cls+=' '+me.equip;
 return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(me.photo||'')?`<img class="${cls}" src="${me.photo}" alt="Foto profil">`:`<span class="${cls}">${esc(me.name.charAt(0).toUpperCase())}</span>`;
 }
 async function setPhoto(file){
@@ -64,7 +74,11 @@ return`<div class="map"><div class="hud"><button class="pp" data-tab="me">${avat
 <div class="chips">${['N5','N4','N3','N2','N1'].map(n=>`<button data-lv="${n}" class="${n===level?'on':''}">${n}</button>`).join('')}</div>
 <div class="banner"><small>Misi JLPT ${level} · ${list.filter(passed).length}/${list.length} lulus</small><h2>${esc(cur?cur.title:list.length?'Semua misi selesai!':'Materi sedang disiapkan')}</h2></div>
 <div class="path">${list.map((l,i)=>`<button class="node c${i%4} ${passed(l)?'done':''} ${l===cur?'now':''} ${locked(l)?'locked':''}" style="--x:${[0,70,100,70,0,-70,-100,-70][i%8]}px" data-id="${l.id}">${l===cur?'<em>Mulai</em>':''}<span>${esc(l.items[0][0].charAt(0))}</span><small>${passed(l)?'✓ ':''}${esc(l.title)}</small></button>`).join('')}</div></div>`},
-shop:()=>`<h1>Toko</h1><div class="card">Saldo: <b>${me.coins||0} Yuri Koin</b><br><small>Dapat 5 koin tiap jawaban benar yang baru.</small></div><div class="card"><h2>Rename Card</h2><p>Ganti nickname satu kali. Kamu punya ${me.cards||0}.</p><button id="buy" ${(me.coins||0)<PRICE?'disabled':''}>Beli, ${PRICE} Yuri Koin</button></div>`,
+shop:()=>`<h1>Toko</h1><div class="card">Saldo: <b>${me.coins||0} Yuri Koin</b><br><small>Dapat 5 koin tiap jawaban benar yang baru.</small></div><div class="card"><h2>Rename Card</h2><p>Ganti nickname satu kali. Kamu punya ${me.cards||0}.</p><button id="buy" ${(me.coins||0)<PRICE?'disabled':''}>Beli, ${PRICE} Yuri Koin</button></div>${ITEMS.map(t=>{const has=owned(me,t.id);return`<div class="card good">${art(t)}<div><b>${t.name}</b><small>${t.info}</small><button data-buy="${t.id}" ${has||(me.coins||0)<t.price?'disabled':''}>${has?'Sudah punya':t.price+' Yuri Koin'}</button></div></div>`}).join('')}`,
+bag:()=>{const mine=ITEMS.filter(t=>owned(me,t.id)),all=[{id:'rename',name:'Rename Card'},...ITEMS],got=t=>t.id==='rename'?me.cards>0:owned(me,t.id);
+return`<h1>Tas</h1><div class="chips">${[['inv','Inventory'],['index','Index']].map(x=>`<button data-bag="${x[0]}" class="${bag===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`+(bag==='inv'?
+(me.cards>0?`<div class="card good">${art({id:'rename'})}<div><b>Rename Card x${me.cards}</b><small>Dipakai di halaman Profil.</small></div></div>`:'')+mine.map(t=>`<div class="card good">${art(t)}<div><b>${t.name}</b><small>${t.info}</small>${t.id.startsWith('frame')?`<button data-equip="${t.id}">${me.equip===t.id?'Lepas':'Pakai'}</button>`:''}</div></div>`).join('')+(mine.length||me.cards>0?'':'<div class="card">Belum ada barang. Beli di Toko.</div>')
+:`<p class="sub">Terkumpul ${all.filter(got).length}/${all.length}</p><div class="book">${all.map(t=>`<div class="card ${got(t)?'':'none'}">${art(t)}<small>${got(t)?t.name:'???'}</small></div>`).join('')}</div>`)},
 job:()=>`<h1>Kerja di Jepang</h1><p class="sub">Ungkapan untuk bekerja di restoran</p>${rows(job)}`,
 me:()=>`<h1>Profil</h1><div class="center">${avatar(me,'ava lg')}<label class="pick">Ganti foto<input id="ph" type="file" accept="image/*" hidden></label></div>${isDev?'<div class="card dev"><b>Developer</b><br><small>Akun ini terdaftar sebagai developer.</small></div>':''}<div class="card"><small>ID akun (UID)</small><p class="uid">${esc(fa.currentUser.uid)}</p></div><div class="card"><h2>Status Pemain</h2>${(()=>{const lv=Math.floor(me.xp/100)+1,c=me.history.reduce((n,r)=>n+r.correct,0),t=me.history.reduce((n,r)=>n+r.total,0);return[['Gelar',isDev?'Developer':lv>=10?'Kapten Galaksi':lv>=5?'Penjelajah Bintang':'Kadet Angkasa'],['Level',lv],['Total XP',me.xp],['Yuri Koin',me.coins||0],['Streak',streak+' hari'],['Materi lulus',done+'/'+LESSONS.length],['Akurasi 20 latihan terakhir',t?Math.round(c/t*100)+'%':'belum ada']].map(x=>`<p class="stat"><span>${x[0]}</span><b>${x[1]}</b></p>`).join('')})()}</div>
 <div class="card"><small>Nickname</small><h2>${esc(me.name)}</h2>${me.cards>0?`<input id="nm" maxlength="20" placeholder="Nickname baru"><button id="sn">Pakai Rename Card (${me.cards})</button>`:`<small>Butuh Rename Card dari Toko untuk mengganti.</small>`}</div>
@@ -72,12 +86,15 @@ me:()=>`<h1>Profil</h1><div class="center">${avatar(me,'ava lg')}<label class="p
 <div class="card"><h2>Riwayat latihan</h2>${me.history.slice(0,10).map(r=>`<p>${title(r.lesson)}: ${r.correct}/${r.total}</p>`).join('')||'<p>Belum ada latihan.</p>'}</div><button id="out" class="alt">Keluar</button>`};
 document.body.classList.remove('lesson');
 const icon=d=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-view(pages[tab]()+`<nav>${[['home','M12 6a6 6 0 100 12 6 6 0 000-12zM3 16c-2-3 16-11 18-8','Peta'],['job','M4 8h16v11H4zM9 8V5h6v3','Kerja'],['shop','M4 9h16l-1 11H5zM9 9a3 3 0 016 0','Toko'],['me','M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c1-6 15-6 16 0','Profil']].map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${icon(t[1])}<small>${t[2]}</small></button>`).join('')}</nav>`);
+view(pages[tab]()+`<nav>${[['home','M12 6a6 6 0 100 12 6 6 0 000-12zM3 16c-2-3 16-11 18-8','Peta'],['job','M4 8h16v11H4zM9 8V5h6v3','Kerja'],['shop','M4 9h16l-1 11H5zM9 9a3 3 0 016 0','Toko'],['bag','M5 8h14v12H5zM8 8a4 4 0 018 0M8 13h8','Tas'],['me','M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c1-6 15-6 16 0','Profil']].map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${icon(t[1])}<small>${t[2]}</small></button>`).join('')}</nav>`);
 const each=(q,f)=>app.querySelectorAll(q).forEach(x=>x.onclick=()=>f(x.dataset));
 each('[data-tab]',d=>{tab=d.tab;render(me)});
 each('[data-lv]',d=>{level=d.lv;render(me)});
 each('[data-id]',d=>{const l=LESSONS.find(x=>x.id===d.id);locked(l)?alert('Selesaikan materi sebelumnya dulu (minimal 80% benar).'):study(l)});
 if(tab==='shop')on('#buy',async()=>{$('#buy').disabled=true;try{await db.runTransaction(async t=>{const d=(await t.get(userRef())).data();if((d.coins||0)<PRICE)throw new Error('Koin belum cukup');t.update(userRef(),{coins:d.coins-PRICE,cards:(d.cards||0)+1})});home()}catch(e){alert(e.message);home()}});
+each('[data-bag]',d=>{bag=d.bag;render(me)});
+each('[data-equip]',async d=>{try{await userRef().update({equip:me.equip===d.equip?'':d.equip});home()}catch(e){alert(e.message)}});
+each('[data-buy]',async d=>{const item=ITEMS.find(t=>t.id===d.buy);if(!confirm('Beli '+item.name+'?'))return;try{await db.runTransaction(async t=>{const u=(await t.get(userRef())).data();if(owned(u,item.id))throw new Error('Sudah punya');if((u.coins||0)<item.price)throw new Error('Koin belum cukup');t.update(userRef(),{coins:u.coins-item.price,items:[...(u.items||[]),item.id]})});home()}catch(e){alert(e.message)}});
 if(tab==='me'){
 $('#ph').onchange=e=>setPhoto(e.target.files[0]);
 if(me.cards>0)on('#sn',async()=>{const name=$('#nm').value.trim();if(!name||name===me.name)return alert('Isi nickname baru yang berbeda.');try{await userRef().update({name,cards:me.cards-1});home()}catch(e){alert(e.message)}});
@@ -86,14 +103,16 @@ on('#out',()=>{tab='home';fa.signOut()});
 }
 function study(l){
 document.body.classList.add('lesson');
-view(`<h2>${esc(l.title)}</h2>${l.items.map(x=>`<div class="card"><div class="jp">${x[0]}</div><b>${x[1]}</b>: ${x[2]}<br>${x[3]}</div>`).join('')}<button id="q">Mulai latihan</button><button id="b" class="alt">Kembali</button>`);
-on('#q',()=>quiz(l,0,0));on('#b',home);
+const items=[...l.items];
+for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+quiz({...l,items},0,0);
 }
 function quiz(l,i,score){
 if(i===l.items.length)return save(l,score);
 const x=l.items[i],type=i%2;
 const opts=l.items.map(y=>y[2]).sort(()=>Math.random()-.5);
-view(`<p>Soal ${i+1}/${l.items.length}</p><div class="jp">${x[0]}</div>${type?'<p>Ketik romajinya</p><input id="a" autocapitalize="off"><button id="s">Jawab</button>':'<p>Apa artinya?</p>'+opts.map(o=>`<button class="alt" data-o="${esc(o)}">${o}</button>`).join('')}<div id="f"></div>`);
+view(`<p>Soal ${i+1}/${l.items.length}</p><div class="jp">${x[0]}</div>${type?'<p>Ketik romajinya</p><input id="a" autocapitalize="off"><button id="s">Jawab</button>':'<p>Apa artinya?</p>'+opts.map(o=>`<button class="alt" data-o="${esc(o)}">${o}</button>`).join('')}<div id="f"></div><button class="alt" id="x">Keluar latihan</button>`);
+on('#x',home);
 let answered=false;
 const answer=ok=>{if(answered)return;answered=true;$('#f').innerHTML=`<div class="card"><b class="${ok?'ok':'no'}">${ok?'Benar':'Belum tepat'}</b><br>${x[0]} (${x[1]}) = ${x[2]}<br>${x[3]}</div><button id="n">Lanjut</button>`;on('#n',()=>quiz(l,i+1,score+ok))};
 if(type)on('#s',()=>{const v=$('#a').value.trim().toLowerCase();if(v)answer(v===x[1])});
