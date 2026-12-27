@@ -20,7 +20,12 @@ const pill=(i,text)=>`<span class="lvp ${i>8?'glow':''}" style="--a:${TIERS[i][3
 const adminPill=text=>`<span class="lvp glow" style="--a:#8a1020;--b:#ff6a7a"><i>♛</i>${text}</span>`;
 let adminOn=false;
 const lvBadge=xp=>adminOn?adminPill('Lv '+lvl(xp)):pill(tierOf(lvl(xp)),'Lv '+lvl(xp));
-const badge=me=>{const g=isDev&&me.title!=='member'?'admin':'member';return`<span class="gw ${g}"><span class="gelar">${g.toUpperCase()}</span></span>`};
+// [id, nama, level minimal]
+const TITLES=[['admin','Admin',0],['member','Member',1],['t100','Pengembara',100],['t500','Kesatria Bintang',500],['t1000','Penakluk Nebula',1000],['t1500','Penguasa Galaksi',1500],['t2000','Absolute Human',2000]];
+const canUse=(me,t)=>t[0]==='admin'?isDev:lvl(me.xp)>=t[2];
+const titleId=me=>{const t=TITLES.find(x=>x[0]===me.title);return t&&canUse(me,t)?t[0]:isDev?'admin':'member'};
+const gelarTag=id=>`<span class="gw ${id}"><span class="gelar">${TITLES.find(t=>t[0]===id)[1].toUpperCase()}</span></span>`;
+const badge=me=>gelarTag(titleId(me));
 let bag='inv';
 const ITEMS=[
 {id:'frame-naga',name:'Bingkai Naga',price:400,info:'Bingkai foto profil',img:'frame-naga.png'},
@@ -78,7 +83,7 @@ await userRef().update({photo:c.toDataURL('image/jpeg',.8)});home();
 }catch(e){alert('Gagal menyimpan foto: '+e.message)}
 }
 function render(me){
-adminOn=isDev&&me.title!=='member';
+adminOn=titleId(me)==='admin';
 const passed=l=>(me.best[l.id]||0)/l.items.length>=.8;
 const locked=l=>{const g=LESSONS.filter(x=>x.level===l.level);return !passed(l)&&g.slice(0,g.indexOf(l)).some(x=>!passed(x))};
 const main=LESSONS.filter(l=>l.level!=='Kerja'),job=LESSONS.filter(l=>l.level==='Kerja');
@@ -142,9 +147,8 @@ if(tab==='me')$('#ph').onchange=e=>setPhoto(e.target.files[0]);
 if(tab==='set'){
 if(me.cards>0)on('#sn',async()=>{const name=$('#nm').value.trim();if(!name||name===me.name)return alert('Isi nickname baru yang berbeda.');try{await userRef().update({name,cards:me.cards-1});home()}catch(e){alert(e.message)}});
 on('#gl',()=>{
-const used=isDev&&me.title!=='member'?'admin':'member';
-const m=document.createElement('div');m.className='modal';
-m.innerHTML=`<div><h2>Gelar</h2><div class="titles">${['admin','member'].map(g=>{const locked=g==='admin'&&!isDev;return`<button class="tile ${g===used?'used':''}" data-g="${g}" ${locked?'disabled':''}><span class="gw ${g}"><span class="gelar">${g.toUpperCase()}</span></span><small>${locked?'Terkunci':g===used?'Dipakai':'Pakai'}</small></button>`}).join('')}</div><button class="alt no2">Tutup</button></div>`;
+const used=titleId(me),m=document.createElement('div');m.className='modal';
+m.innerHTML=`<div class="scroll"><h2>Gelar</h2><div class="titles">${TITLES.map(t=>{const ok=canUse(me,t);return`<button class="tile ${t[0]===used?'used':''} ${ok?'':'lock'}" data-g="${t[0]}" ${ok?'':'disabled'}>${gelarTag(t[0])}<small>${t[0]===used?'Dipakai':ok?'Pakai':t[0]==='admin'?'Khusus Admin':'Terbuka di Lv '+t[2]}</small></button>`}).join('')}</div><button class="alt no2">Tutup</button></div>`;
 app.append(m);
 m.querySelector('.no2').onclick=()=>m.remove();
 m.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{try{await userRef().update({title:b.dataset.g});home()}catch(e){alert(e.message)}});
