@@ -33,4 +33,12 @@ window.LESSONS=[
 ['へ','e','penanda arah','Sebagai partikel, huruf へ (he) dibaca e','Bagaimana へ dibaca saat menjadi partikel arah?',['e','he','we']],
 ['で','de','penanda tempat kegiatan dan alat','で dipakai untuk tempat kegiatan, alat, dan sarana','Apa fungsi partikel で?',['Menandai tempat kegiatan atau alat','Menandai objek','Menandai topik kalimat']]
 ]}
+,{id:'n5-no-mo-1',level:'N5',bab:1,title:'Partikel の dan も',items:[
+['わたし＿ ほんです','no','Ini buku saya','の menandai kepemilikan','Isi partikelnya. Artinya: Ini buku saya',['の (no)','も (mo)']],
+['にほんご＿ せんせいです','no','Guru bahasa Jepang','の menghubungkan dua kata benda','Isi partikelnya. Artinya: Guru bahasa Jepang',['の (no)','も (mo)']],
+['わたし＿ がくせいです','mo','Saya juga pelajar','も berarti juga','Isi partikelnya. Artinya: Saya juga pelajar',['も (mo)','の (no)']],
+['これ＿ ほんです','mo','Ini juga buku','も menggantikan は','Isi partikelnya. Artinya: Ini juga buku',['も (mo)','の (no)']],
+['の','no','penanda kepemilikan','の mirip kata "punya"','Apa fungsi partikel の?',['Menandai kepemilikan','Menandai objek','Menandai tujuan']],
+['も','mo','juga','も menyatakan hal yang sama','Apa arti partikel も?',['Juga','Dari','Sampai']]
+]}
 ];
