@@ -93,3 +93,10 @@ nav button{flex:1;min-width:0}
 /* Rapikan jarak foto dengan Bingkai Naga */
 .avw .ava.lg{transform:scale(1.07);position:relative;z-index:1}
 .avw .fr{z-index:2}
+.head{display:flex;justify-content:space-between;align-items:center}.gear{width:auto;padding:10px;background:#2a2758;color:#f3cf85;line-height:0}
+.gw{display:inline-block;margin:2px 0;line-height:1.4}
+.gelar{display:block;padding:2px 18px;font-size:.7rem;font-weight:800;letter-spacing:.08em;color:#fff;background:#7d7f8e;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 50%,100% 100%,10px 100%,0 50%)}
+.gw.admin{filter:drop-shadow(0 0 6px #ff3b4e);animation:nyala 1.6s ease-in-out infinite}
+.admin .gelar{background:linear-gradient(110deg,#b3122b 35%,#ff8a8a 50%,#b3122b 65%) 0 0/250% 100%;animation:kilau 2s linear infinite}
+@keyframes kilau{from{background-position:100% 0}to{background-position:-50% 0}}
+@keyframes nyala{50%{filter:drop-shadow(0 0 12px #ff5a68)}}
