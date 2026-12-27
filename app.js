@@ -91,7 +91,7 @@ ${body}</div>`},
 shop:()=>`<h1>Toko</h1><div class="card">Saldo: <b>${me.coins||0} Yuri Koin</b><br><small>Dapat 5 koin tiap jawaban benar yang baru.</small></div><div class="card"><h2>Rename Card</h2><p>Ganti nickname satu kali. Kamu punya ${me.cards||0}.</p><button id="buy" ${(me.coins||0)<PRICE?'disabled':''}>Beli, ${PRICE} Yuri Koin</button></div>${ITEMS.map(t=>{const has=owned(me,t.id);return`<div class="card good">${art(t)}<div><b>${t.name}</b><small>${t.info}</small><button data-buy="${t.id}" ${has||(me.coins||0)<t.price?'disabled':''}>${has?'Sudah punya':t.price+' Yuri Koin'}</button></div></div>`}).join('')}`,
 bag:()=>{const mine=ITEMS.filter(t=>owned(me,t.id)),all=[{id:'rename',name:'Rename Card'},...ITEMS],got=t=>t.id==='rename'?me.cards>0:owned(me,t.id);
 return`<h1>Tas</h1><div class="chips">${[['inv','Inventory'],['index','Index']].map(x=>`<button data-bag="${x[0]}" class="${bag===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`+(bag==='inv'?
-(me.cards>0?`<div class="card good">${art({id:'rename'})}<div><b>Rename Card x${me.cards}</b><small>Dipakai di halaman Profil.</small></div></div>`:'')+mine.map(t=>`<div class="card good">${art(t)}<div><b>${t.name}</b><small>${t.info}</small>${t.id.startsWith('frame')?`<button data-equip="${t.id}">${me.equip===t.id?'Lepas':'Pakai'}</button>`:''}</div></div>`).join('')+(mine.length||me.cards>0?'':'<div class="card">Belum ada barang. Beli di Toko.</div>')
+(mine.length||me.cards>0?`<div class="book inv">${(me.cards>0?[{id:'rename',name:'Rename Card x'+me.cards}]:[]).concat(mine).map(t=>`<button class="tile ${me.equip===t.id?'used':''}" data-item="${t.id}">${art(t)}<small>${t.name}</small></button>`).join('')}</div>`:'<div class="card">Belum ada barang. Beli di Toko.</div>')
 :`<p class="sub">Terkumpul ${all.filter(got).length}/${all.length}</p><div class="book">${all.map(t=>`<div class="card ${got(t)?'':'none'}">${art(t)}<small>${got(t)?t.name:'???'}</small></div>`).join('')}</div>`)},
 job:()=>`<h1>Kerja di Jepang</h1><p class="sub">Ungkapan untuk bekerja di restoran</p>${rows(job)}`,
 me:()=>`<h1>Profil</h1><div class="center">${avatar(me,'ava lg')}<label class="pick">Ganti foto<input id="ph" type="file" accept="image/*" hidden></label></div>${isDev?'<div class="card dev"><b>Developer</b><br><small>Akun ini terdaftar sebagai developer.</small></div>':''}<div class="card"><small>ID akun (UID)</small><p class="uid">${esc(fa.currentUser.uid)}</p></div><div class="card"><h2>Status Pemain</h2>${(()=>{const lv=Math.floor(me.xp/100)+1,c=me.history.reduce((n,r)=>n+r.correct,0),t=me.history.reduce((n,r)=>n+r.total,0);return[['Gelar',isDev?'Developer':lv>=10?'Kapten Galaksi':lv>=5?'Penjelajah Bintang':'Kadet Angkasa'],['Level',lv],['Total XP',me.xp],['Yuri Koin',me.coins||0],['Streak',streak+' hari'],['Materi lulus',done+'/'+LESSONS.length],['Akurasi 20 latihan terakhir',t?Math.round(c/t*100)+'%':'belum ada']].map(x=>`<p class="stat"><span>${x[0]}</span><b>${x[1]}</b></p>`).join('')})()}</div>
@@ -108,7 +108,14 @@ each('[data-bab]',d=>{bab=Number(d.bab)||null;render(me)});
 each('[data-id]',d=>{const l=LESSONS.find(x=>x.id===d.id);locked(l)?alert('Selesaikan materi sebelumnya dulu (minimal 80% benar).'):study(l)});
 if(tab==='shop')on('#buy',async()=>{$('#buy').disabled=true;try{await db.runTransaction(async t=>{const d=(await t.get(userRef())).data();if((d.coins||0)<PRICE)throw new Error('Koin belum cukup');t.update(userRef(),{coins:d.coins-PRICE,cards:(d.cards||0)+1})});home()}catch(e){alert(e.message);home()}});
 each('[data-bag]',d=>{bag=d.bag;render(me)});
-each('[data-equip]',async d=>{try{await userRef().update({equip:me.equip===d.equip?'':d.equip});home()}catch(e){alert(e.message)}});
+each('[data-item]',d=>{
+const t=ITEMS.find(x=>x.id===d.item)||{id:'rename',name:'Rename Card',info:'Dipakai di halaman Profil.'},frame=t.id.startsWith('frame'),used=me.equip===t.id;
+const m=document.createElement('div');m.className='modal';
+m.innerHTML=`<div>${art(t)}<h2>${t.name}</h2><p>${t.info}</p>${frame?`<p>${used?'Lepas':'Pakai'} bingkai ini?</p><button class="yes">OK</button>`:''}<button class="alt no2">${frame?'Batal':'Tutup'}</button></div>`;
+app.append(m);
+m.querySelector('.no2').onclick=()=>m.remove();
+if(frame)m.querySelector('.yes').onclick=async()=>{try{await userRef().update({equip:used?'':t.id});home()}catch(e){alert(e.message)}};
+});
 each('[data-buy]',async d=>{const item=ITEMS.find(t=>t.id===d.buy);try{await db.runTransaction(async t=>{const u=(await t.get(userRef())).data();if(owned(u,item.id))throw new Error('Sudah punya');if((u.coins||0)<item.price)throw new Error('Koin belum cukup');t.update(userRef(),{coins:u.coins-item.price,items:[...(u.items||[]),item.id]})});home()}catch(e){alert(e.message)}});
 if(tab==='me'){
 $('#ph').onchange=e=>setPhoto(e.target.files[0]);
