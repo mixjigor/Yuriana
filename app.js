@@ -18,14 +18,21 @@ const val=()=>({email:$('#em').value.trim(),password:$('#pw').value});
 const check=v=>/^\S+@\S+\.\S+$/.test(v.email)&&v.password.length>=8;
 const run=async f=>{try{await f()}catch(e){auth(e.message)}};
 on('#in',()=>{const v=val();if(!check(v))return auth('Isi email dan password minimal 8 karakter.');run(()=>fa.signInWithEmailAndPassword(v.email,v.password))});
-on('#up',()=>{const v=val(),name=$('#nm').value.trim();if(!check(v)||!name)return auth('Isi nama, email, dan password minimal 8 karakter.');run(async()=>{signingUp=true;try{await fa.createUserWithEmailAndPassword(v.email,v.password);await userRef().set(fresh(name))}finally{signingUp=false}home()})});
+on('#up',()=>{const v=val(),name=$('#nm').value.trim();if(!check(v)||!name)return auth('Isi nama, email, dan password minimal 8 karakter.');run(async()=>{signingUp=true;try{await fa.createUserWithEmailAndPassword(v.email,v.password);await fa.currentUser.updateProfile({displayName:name});await fa.currentUser.sendEmailVerification()}finally{signingUp=false}verify()})});
 on('#rs',()=>run(async()=>{await fa.sendPasswordResetEmail(val().email);auth('Jika email terdaftar, link reset sudah dikirim.')}));
 }
 let tab='home',level='N5',isDev=false;
+function verify(msg=''){
+document.body.classList.remove('lesson');
+view(`<h1>Verifikasi email</h1><div class="card"><p>Buka link verifikasi yang dikirim ke <b>${esc(fa.currentUser.email)}</b>. Cek juga folder Spam.</p><button id="ok">Sudah saya verifikasi</button><button id="again" class="alt">Kirim email verifikasi</button><button id="no" class="alt">Keluar / ganti email</button><p>${esc(msg)}</p></div>`);
+on('#ok',async()=>{try{await fa.currentUser.reload();if(!fa.currentUser.emailVerified)return verify('Email belum terverifikasi.');await fa.currentUser.getIdToken(true);home()}catch(e){verify(e.message)}});
+on('#again',async()=>{try{await fa.currentUser.sendEmailVerification();verify('Email verifikasi dikirim.')}catch(e){verify(e.message)}});
+on('#no',()=>fa.signOut());
+}
 async function home(){
 view('<p class="center">Memuat…</p>');
 let me;
-try{const d=await userRef().get();if(d.exists)me=d.data();else{me=fresh('Pelajar');await userRef().set(me)}}
+try{const d=await userRef().get();if(d.exists)me=d.data();else{me=fresh((fa.currentUser.displayName||'Pelajar').slice(0,40));await userRef().set(me)}}
 catch(e){view(`<p>Gagal memuat: ${esc(e.message)}</p><button id="re">Coba lagi</button>`);return on('#re',home)}
 try{isDev=(await db.collection('admins').doc(fa.currentUser.uid).get()).exists}catch(e){isDev=false}
 render(me);
@@ -44,18 +51,19 @@ await userRef().update({photo:c.toDataURL('image/jpeg',.8)});home();
 }
 function render(me){
 const passed=l=>(me.best[l.id]||0)/l.items.length>=.8;
+const locked=l=>{const g=LESSONS.filter(x=>x.level===l.level);return !passed(l)&&g.slice(0,g.indexOf(l)).some(x=>!passed(x))};
 const main=LESSONS.filter(l=>l.level!=='Kerja'),job=LESSONS.filter(l=>l.level==='Kerja');
-const done=LESSONS.filter(passed).length,next=LESSONS.find(l=>!passed(l))||LESSONS[0];
+const done=LESSONS.filter(passed).length,next=LESSONS.find(l=>!passed(l)&&!locked(l))||LESSONS[0];
 const streak=me.lastDay>=day(1)?me.streak:0;
 const title=id=>esc(LESSONS.find(l=>l.id===id)?.title||id);
-const rows=list=>list.length?list.map(l=>`<button class="row" data-id="${l.id}"><span>${esc(l.title)}<small>${l.items.length} soal</small></span><b>${passed(l)?'✓':'›'}</b></button>`).join(''):'<div class="card">Materi level ini sedang disiapkan.</div>';
+const rows=list=>list.length?list.map(l=>`<button class="row" data-id="${l.id}"><span>${esc(l.title)}<small>${l.items.length} soal</small></span><b>${passed(l)?'✓':locked(l)?'Terkunci':'›'}</b></button>`).join(''):'<div class="card">Materi level ini sedang disiapkan.</div>';
 const pages={
 home:()=>{const list=main.filter(l=>l.level===level),cur=list.find(l=>!passed(l));
 const stat=(v,t)=>`<div><b>${v}</b><small>${t}</small></div>`;
 return`<div class="map"><div class="hud"><button class="pp" data-tab="me">${avatar(me,'ava')}<span><b class="nick">${esc(me.name)}</b><small>Level ${Math.floor(me.xp/100)+1} · lihat profil ›</small></span></button><div class="nums">${stat(streak,'hari streak')}${stat(me.xp,'XP')}${stat(me.coins||0,'Yuri Koin')}</div></div>
 <div class="chips">${['N5','N4','N3','N2','N1'].map(n=>`<button data-lv="${n}" class="${n===level?'on':''}">${n}</button>`).join('')}</div>
 <div class="banner"><small>Misi JLPT ${level} · ${list.filter(passed).length}/${list.length} lulus</small><h2>${esc(cur?cur.title:list.length?'Semua misi selesai!':'Materi sedang disiapkan')}</h2></div>
-<div class="path">${list.map((l,i)=>`<button class="node c${i%4} ${passed(l)?'done':''} ${l===cur?'now':''}" style="--x:${[0,70,100,70,0,-70,-100,-70][i%8]}px" data-id="${l.id}">${l===cur?'<em>Mulai</em>':''}<span>${esc(l.items[0][0].charAt(0))}</span><small>${passed(l)?'✓ ':''}${esc(l.title)}</small></button>`).join('')}</div></div>`},
+<div class="path">${list.map((l,i)=>`<button class="node c${i%4} ${passed(l)?'done':''} ${l===cur?'now':''} ${locked(l)?'locked':''}" style="--x:${[0,70,100,70,0,-70,-100,-70][i%8]}px" data-id="${l.id}">${l===cur?'<em>Mulai</em>':''}<span>${esc(l.items[0][0].charAt(0))}</span><small>${passed(l)?'✓ ':''}${esc(l.title)}</small></button>`).join('')}</div></div>`},
 shop:()=>`<h1>Toko</h1><div class="card">Saldo: <b>${me.coins||0} Yuri Koin</b><br><small>Dapat 5 koin tiap jawaban benar yang baru.</small></div><div class="card"><h2>Rename Card</h2><p>Ganti nickname satu kali. Kamu punya ${me.cards||0}.</p><button id="buy" ${(me.coins||0)<PRICE?'disabled':''}>Beli, ${PRICE} Yuri Koin</button></div>`,
 job:()=>`<h1>Kerja di Jepang</h1><p class="sub">Ungkapan untuk bekerja di restoran</p>${rows(job)}`,
 me:()=>`<h1>Profil</h1><div class="center">${avatar(me,'ava lg')}<label class="pick">Ganti foto<input id="ph" type="file" accept="image/*" hidden></label></div>${isDev?'<div class="card dev"><b>Developer</b><br><small>Akun ini terdaftar sebagai developer.</small></div>':''}<div class="card"><small>ID akun (UID)</small><p class="uid">${esc(fa.currentUser.uid)}</p></div><div class="card"><h2>Status Pemain</h2>${(()=>{const lv=Math.floor(me.xp/100)+1,c=me.history.reduce((n,r)=>n+r.correct,0),t=me.history.reduce((n,r)=>n+r.total,0);return[['Gelar',isDev?'Developer':lv>=10?'Kapten Galaksi':lv>=5?'Penjelajah Bintang':'Kadet Angkasa'],['Level',lv],['Total XP',me.xp],['Yuri Koin',me.coins||0],['Streak',streak+' hari'],['Materi lulus',done+'/'+LESSONS.length],['Akurasi 20 latihan terakhir',t?Math.round(c/t*100)+'%':'belum ada']].map(x=>`<p class="stat"><span>${x[0]}</span><b>${x[1]}</b></p>`).join('')})()}</div>
@@ -68,7 +76,7 @@ view(pages[tab]()+`<nav>${[['home','M12 6a6 6 0 100 12 6 6 0 000-12zM3 16c-2-3 1
 const each=(q,f)=>app.querySelectorAll(q).forEach(x=>x.onclick=()=>f(x.dataset));
 each('[data-tab]',d=>{tab=d.tab;render(me)});
 each('[data-lv]',d=>{level=d.lv;render(me)});
-each('[data-id]',d=>study(LESSONS.find(l=>l.id===d.id)));
+each('[data-id]',d=>{const l=LESSONS.find(x=>x.id===d.id);locked(l)?alert('Selesaikan materi sebelumnya dulu (minimal 80% benar).'):study(l)});
 if(tab==='shop')on('#buy',async()=>{$('#buy').disabled=true;try{await db.runTransaction(async t=>{const d=(await t.get(userRef())).data();if((d.coins||0)<PRICE)throw new Error('Koin belum cukup');t.update(userRef(),{coins:d.coins-PRICE,cards:(d.cards||0)+1})});home()}catch(e){alert(e.message);home()}});
 if(tab==='me'){
 $('#ph').onchange=e=>setPhoto(e.target.files[0]);
@@ -101,4 +109,4 @@ return g});
 view(`<h2>Skor ${score}/${l.items.length}</h2><p>+${gain} XP, +${gain/2} Yuri Koin</p><button id="r">Selesai</button>`);on('#r',home);
 }catch(e){view(`<p class="no">Gagal menyimpan: ${esc(e.message)}</p><button id="r">Coba lagi</button>`);on('#r',()=>save(l,score))}
 }
-fa.onAuthStateChanged(u=>{if(!u)auth();else if(!signingUp)home()});
+fa.onAuthStateChanged(u=>{if(!u)auth();else if(!signingUp)u.emailVerified?home():verify()});
