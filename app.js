@@ -30,7 +30,7 @@ on('#in',()=>{const v=val();if(!check(v))return auth('Isi email dan password min
 on('#up',()=>{const v=val(),name=$('#nm').value.trim();if(!check(v)||!name)return auth('Isi nama, email, dan password minimal 8 karakter.');run(async()=>{signingUp=true;try{await fa.createUserWithEmailAndPassword(v.email,v.password);await fa.currentUser.updateProfile({displayName:name});await fa.currentUser.sendEmailVerification()}finally{signingUp=false}verify()})});
 on('#rs',()=>run(async()=>{await fa.sendPasswordResetEmail(val().email);auth('Jika email terdaftar, link reset sudah dikirim.')}));
 }
-let tab='home',level='N5',isDev=false;
+let tab='home',level=null,bab=null,isDev=false;
 function verify(msg=''){
 document.body.classList.remove('lesson');
 view(`<h1>Verifikasi email</h1><div class="card"><p>Buka link verifikasi yang dikirim ke <b>${esc(fa.currentUser.email)}</b>. Cek juga folder Spam.</p><button id="ok">Sudah saya verifikasi</button><button id="again" class="alt">Kirim email verifikasi</button><button id="no" class="alt">Keluar / ganti email</button><p>${esc(msg)}</p></div>`);
@@ -68,12 +68,20 @@ const streak=me.lastDay>=day(1)?me.streak:0;
 const title=id=>esc(LESSONS.find(l=>l.id===id)?.title||id);
 const rows=list=>list.length?list.map(l=>`<button class="row" data-id="${l.id}"><span>${esc(l.title)}<small>${l.items.length} soal</small></span><b>${passed(l)?'✓':locked(l)?'Terkunci':'›'}</b></button>`).join(''):'<div class="card">Materi level ini sedang disiapkan.</div>';
 const pages={
-home:()=>{const list=main.filter(l=>l.level===level),cur=list.find(l=>!passed(l));
+home:()=>{const cur=main.find(l=>l.level===level&&!passed(l));
 const stat=(v,t)=>`<div><b>${v}</b><small>${t}</small></div>`;
+const group=level?main.filter(l=>l.level===level):[];
+const babOf=l=>l.bab||Math.floor(group.indexOf(l)/3)+1;
+const babs=[...new Set(group.map(babOf))].sort((x,y)=>x-y);
+const inBab=group.filter(l=>babOf(l)===bab);
+const banner=(small,text)=>`<div class="banner"><small>${small}</small><h2>${esc(text)}</h2></div>`;
+const row=(attr,name,info,mark)=>`<button class="row" ${attr}><span>${name}<small>${info}</small></span><b>${mark}</b></button>`;
+let body;
+if(!level)body=banner('Pilih level','Mau belajar apa?')+`<div class="path list">${['N5','N4','N3','N2','N1'].map(n=>{const g=main.filter(l=>l.level===n);return row(`data-lv="${n}"`,'JLPT '+n,g.length?g.filter(passed).length+'/'+g.length+' materi lulus':'Materi sedang disiapkan','›')}).join('')}</div>`;
+else if(!bab)body=`<button class="alt back" data-lv="">‹ Semua level</button>`+banner('JLPT '+level,group.length?'Pilih bab':'Materi sedang disiapkan')+`<div class="path list">${babs.map(n=>{const g=group.filter(l=>babOf(l)===n),open=g.some(l=>!locked(l));return row(`data-bab="${n}"`,'Bab '+n,g.filter(passed).length+'/'+g.length+' planet lulus',g.every(passed)?'✓':open?'›':'Terkunci')}).join('')}</div>`;
+else body=`<button class="alt back" data-bab="">‹ Daftar bab</button>`+banner('JLPT '+level+' · Bab '+bab,(inBab.find(l=>!passed(l))||{title:'Bab selesai!'}).title)+`<div class="path">${inBab.map((l,i)=>`<button class="node c${i%4} ${passed(l)?'done':''} ${l===cur?'now':''} ${locked(l)?'locked':''}" style="--x:${[0,70,0,-70][i%4]}px" data-id="${l.id}">${l===cur?'<em>Mulai</em>':''}<span>${esc(l.items[0][0].charAt(0))}</span><small>${passed(l)?'✓ ':''}${esc(l.title)}</small></button>`).join('')}</div>`;
 return`<div class="map"><div class="hud"><button class="pp" data-tab="me">${avatar(me,'ava')}<span><b class="nick">${esc(me.name)}</b><small>Level ${Math.floor(me.xp/100)+1} · lihat profil ›</small></span></button><div class="nums">${stat(streak,'hari streak')}${stat(me.xp,'XP')}${stat(me.coins||0,'Yuri Koin')}</div></div>
-<div class="chips">${['N5','N4','N3','N2','N1'].map(n=>`<button data-lv="${n}" class="${n===level?'on':''}">${n}</button>`).join('')}</div>
-<div class="banner"><small>Misi JLPT ${level} · ${list.filter(passed).length}/${list.length} lulus</small><h2>${esc(cur?cur.title:list.length?'Semua misi selesai!':'Materi sedang disiapkan')}</h2></div>
-<div class="path">${list.map((l,i)=>`<button class="node c${i%4} ${passed(l)?'done':''} ${l===cur?'now':''} ${locked(l)?'locked':''}" style="--x:${[0,70,100,70,0,-70,-100,-70][i%8]}px" data-id="${l.id}">${l===cur?'<em>Mulai</em>':''}<span>${esc(l.items[0][0].charAt(0))}</span><small>${passed(l)?'✓ ':''}${esc(l.title)}</small></button>`).join('')}</div></div>`},
+${body}</div>`},
 shop:()=>`<h1>Toko</h1><div class="card">Saldo: <b>${me.coins||0} Yuri Koin</b><br><small>Dapat 5 koin tiap jawaban benar yang baru.</small></div><div class="card"><h2>Rename Card</h2><p>Ganti nickname satu kali. Kamu punya ${me.cards||0}.</p><button id="buy" ${(me.coins||0)<PRICE?'disabled':''}>Beli, ${PRICE} Yuri Koin</button></div>${ITEMS.map(t=>{const has=owned(me,t.id);return`<div class="card good">${art(t)}<div><b>${t.name}</b><small>${t.info}</small><button data-buy="${t.id}" ${has||(me.coins||0)<t.price?'disabled':''}>${has?'Sudah punya':t.price+' Yuri Koin'}</button></div></div>`}).join('')}`,
 bag:()=>{const mine=ITEMS.filter(t=>owned(me,t.id)),all=[{id:'rename',name:'Rename Card'},...ITEMS],got=t=>t.id==='rename'?me.cards>0:owned(me,t.id);
 return`<h1>Tas</h1><div class="chips">${[['inv','Inventory'],['index','Index']].map(x=>`<button data-bag="${x[0]}" class="${bag===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`+(bag==='inv'?
@@ -89,7 +97,8 @@ const icon=d=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" strok
 view(pages[tab]()+`<nav>${[['home','M12 6a6 6 0 100 12 6 6 0 000-12zM3 16c-2-3 16-11 18-8','Peta'],['job','M4 8h16v11H4zM9 8V5h6v3','Kerja'],['shop','M4 9h16l-1 11H5zM9 9a3 3 0 016 0','Toko'],['bag','M5 8h14v12H5zM8 8a4 4 0 018 0M8 13h8','Tas'],['me','M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c1-6 15-6 16 0','Profil']].map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${icon(t[1])}<small>${t[2]}</small></button>`).join('')}</nav>`);
 const each=(q,f)=>app.querySelectorAll(q).forEach(x=>x.onclick=()=>f(x.dataset));
 each('[data-tab]',d=>{tab=d.tab;render(me)});
-each('[data-lv]',d=>{level=d.lv;render(me)});
+each('[data-lv]',d=>{level=d.lv||null;bab=null;render(me)});
+each('[data-bab]',d=>{bab=Number(d.bab)||null;render(me)});
 each('[data-id]',d=>{const l=LESSONS.find(x=>x.id===d.id);locked(l)?alert('Selesaikan materi sebelumnya dulu (minimal 80% benar).'):study(l)});
 if(tab==='shop')on('#buy',async()=>{$('#buy').disabled=true;try{await db.runTransaction(async t=>{const d=(await t.get(userRef())).data();if((d.coins||0)<PRICE)throw new Error('Koin belum cukup');t.update(userRef(),{coins:d.coins-PRICE,cards:(d.cards||0)+1})});home()}catch(e){alert(e.message);home()}});
 each('[data-bag]',d=>{bag=d.bag;render(me)});
