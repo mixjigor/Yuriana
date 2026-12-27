@@ -124,3 +124,32 @@ nav button{flex:1;min-width:0}
 .titles .gelar{padding-left:12px;padding-right:12px}
 
 .kana{width:100%;table-layout:fixed;border-spacing:6px}.kana td{text-align:center;padding:8px 0;border-radius:10px;background:rgba(127,127,200,.18)}.kana td.empty{background:none}.kana b{display:block;font-size:1.6rem}.kana small{opacity:.75}
+
+/* Desain lega: tema sama, susunan lebih rapi */
+body::before{background:linear-gradient(#12143acc,#12143ae6),url(bg.jpg) center/cover}
+main{padding-left:16px;padding-right:16px}
+.card,.row{background:#262955eb;border:1px solid #ffffff1f;border-radius:18px;backdrop-filter:none}
+.map{display:block;overflow-y:auto;overflow-x:hidden;padding:16px 16px 20px}
+.map .path{overflow:visible;min-height:0}
+.map .path.list{padding:0}
+.map .row{margin:0 0 10px}
+.hud{background:#262955eb;border:1px solid #ffffff1f;padding:14px}
+.hud .pp{margin:0;gap:14px}
+.hud .ava{width:56px;height:56px}
+.hud .nick{margin-bottom:4px}
+.tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.exp{display:flex;align-items:center;gap:10px;margin-top:12px}
+.exp small{white-space:nowrap;font-weight:700}
+.exp progress{flex:1;min-width:0;height:8px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:#ffffff26}
+.exp progress::-webkit-progress-bar{background:#ffffff26}
+.exp progress::-webkit-progress-value{background:#f3cf85}
+.exp progress::-moz-progress-bar{background:#f3cf85}
+.quick{display:flex;gap:10px;margin:12px 0}
+.quick>*{flex:1;min-width:0;margin:0;padding:8px 4px;text-align:center;line-height:1.3;background:#262955eb;border:1px solid #ffffff1f;border-radius:16px;color:#f6f4ff}
+.quick small{display:block;font-size:.7rem}
+.map .banner{box-shadow:none;margin:12px 0 16px}
+nav{background:#1c1e42;padding-top:8px}
+nav button small{visibility:hidden}
+nav button.on small{visibility:visible}
+nav button.on{background:none}
+nav button.on svg{background:#ffffff1f;border-radius:999px;width:52px;padding:2px 12px}
