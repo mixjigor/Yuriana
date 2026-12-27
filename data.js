@@ -10,4 +10,23 @@ window.LESSONS=[
 ['あね','ane','kakak perempuan saya','あね は がくせいです = Kakak saya pelajar'],
 ['かぞく','kazoku','keluarga','わたしの かぞく = keluarga saya']
 ]}
+{
+  id: 'n5-bunpo-ga-1',
+  level: 'N5',
+  title: 'Partikel が (Ga)',
+  items: [
+    ['が', 'ga', 'Partikel penanda subjek', 'が membantu kita menunjukkan siapa atau apa yang sedang dibicarakan sebagai subjek dalam kalimat.'],
+    ['が', 'ga', 'Menunjukkan siapa yang melakukan sesuatu', 'わたしが いきます = Saya yang pergi. が menunjukkan bahwa sayalah yang pergi.'],
+    ['が', 'ga', 'Menunjukkan sesuatu yang ada', 'ねこが います = Ada kucing. が menunjukkan benda atau makhluk yang keberadaannya sedang disebutkan.'],
+    ['が', 'ga', 'Menunjukkan sesuatu yang disukai', 'わたしは ねこが すきです = Saya suka kucing. ねこが menunjukkan apa yang disukai.'],
+    ['が', 'ga', 'Menunjukkan kemampuan', 'わたしは にほんごが わかります = Saya mengerti bahasa Jepang. が menandai hal yang dimengerti.'],
+    ['が', 'ga', 'Menunjukkan sesuatu yang bisa dilakukan', 'わたしは およぐことが できます = Saya bisa berenang. が menandai hal yang bisa dilakukan.'],
+    ['が', 'ga', 'Memberikan penekanan', 'わたしが やります = Saya yang akan melakukannya. が menekankan siapa yang melakukannya.'],
+    ['が', 'ga', 'Kalimat keberadaan', 'つくえの うえに ほんが あります = Ada buku di atas meja. が menandai benda yang ada.'],
+    ['が', 'ga', 'Menunjukkan sesuatu yang diinginkan', 'わたしは いぬが ほしいです = Saya ingin anjing. が menandai sesuatu yang diinginkan.'],
+    ['は vs が', 'wa vs ga', 'Perbedaan は dan が', 'は digunakan untuk menunjukkan topik pembicaraan, sedangkan が digunakan untuk menunjukkan subjek atau memberi penekanan. わたしは がくせいです = Saya adalah pelajar. わたしが がくせいです = Sayalah pelajarnya. Ingat: は = kalau membicarakan sesuatu, が = siapa atau apa yang dimaksud.'],
+    ['が', 'ga', 'Kesalahan yang sering terjadi', 'ねこは います bukan selalu salah, tetapi jika ingin mengatakan ada kucing, bentuk dasar yang umum adalah ねこが います.'],
+    ['が', 'ga', 'Tanya jawab', 'だれが きますか = Siapa yang datang? わたしが きます = Saya yang datang.']
+  ]
+}
 ];
