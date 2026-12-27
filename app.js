@@ -17,7 +17,9 @@ const lvl=xp=>{let L=1;while(xp>=need(L)){xp-=need(L);L++}return L};
 const tierOf=L=>TIERS.reduce((n,t,i)=>L>=t[1]?i:n,0);
 const range=i=>TIERS[i][1]+(TIERS[i+1]?' - '+(TIERS[i+1][1]-1):'+');
 const pill=(i,text)=>`<span class="lvp ${i>8?'glow':''}" style="--a:${TIERS[i][3]};--b:${TIERS[i][4]}"><i>${TIERS[i][2]}</i>${text}</span>`;
-const lvBadge=xp=>pill(tierOf(lvl(xp)),'Lv '+lvl(xp));
+const adminPill=text=>`<span class="lvp glow" style="--a:#8a1020;--b:#ff6a7a"><i>♛</i>${text}</span>`;
+let adminOn=false;
+const lvBadge=xp=>adminOn?adminPill('Lv '+lvl(xp)):pill(tierOf(lvl(xp)),'Lv '+lvl(xp));
 const badge=me=>{const g=isDev&&me.title!=='member'?'admin':'member';return`<span class="gw ${g}"><span class="gelar">${g.toUpperCase()}</span></span>`};
 let bag='inv';
 const ITEMS=[
@@ -76,6 +78,7 @@ await userRef().update({photo:c.toDataURL('image/jpeg',.8)});home();
 }catch(e){alert('Gagal menyimpan foto: '+e.message)}
 }
 function render(me){
+adminOn=isDev&&me.title!=='member';
 const passed=l=>(me.best[l.id]||0)/l.items.length>=.8;
 const locked=l=>{const g=LESSONS.filter(x=>x.level===l.level);return !passed(l)&&g.slice(0,g.indexOf(l)).some(x=>!passed(x))};
 const main=LESSONS.filter(l=>l.level!=='Kerja'),job=LESSONS.filter(l=>l.level==='Kerja');
