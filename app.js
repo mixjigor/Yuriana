@@ -11,6 +11,7 @@ const alert=m=>{const n=document.createElement('div');n.className='toast';n.text
 const PRICE=100;
 let bag='inv';
 const ITEMS=[
+{id:'frame-naga',name:'Bingkai Naga',price:8000,info:'Bingkai foto profil',img:'frame-naga.png'},
 {id:'frame-emas',name:'Bingkai Emas',price:150,info:'Bingkai foto profil'},
 {id:'frame-sakura',name:'Bingkai Sakura',price:200,info:'Bingkai foto profil'},
 {id:'frame-aurora',name:'Bingkai Aurora',price:250,info:'Bingkai foto profil'},
