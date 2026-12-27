@@ -100,3 +100,4 @@ nav button{flex:1;min-width:0}
 .admin .gelar{background:linear-gradient(110deg,#b3122b 35%,#ff8a8a 50%,#b3122b 65%) 0 0/250% 100%;animation:kilau 2s linear infinite}
 @keyframes kilau{from{background-position:100% 0}to{background-position:-50% 0}}
 @keyframes nyala{50%{filter:drop-shadow(0 0 12px #ff5a68)}}
+.ava.lg+.gelar,.center .gw{position:relative;z-index:3}.center>.gw{display:table;margin:30px auto 8px}
