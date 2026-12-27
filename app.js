@@ -28,7 +28,7 @@ const gelarTag=id=>`<span class="gw ${id}"><span class="gelar">${TITLES.find(t=>
 const badge=me=>gelarTag(titleId(me));
 let bag='inv';
 const ITEMS=[
-{id:'frame-casino',name:'Bingkai casino',price:1,info:'Bingkai foto profil',img:'frame-casino.png'},
+{id:'frame-casino',name:'Bingkai casino',price:5000,info:'Bingkai foto profil',img:'frame-casino.png'},
 {id:'frame-naga',name:'Bingkai Naga',price:8000,info:'Bingkai foto profil',img:'frame-naga.png'},
 {id:'frame-emas',name:'Bingkai Emas',price:150,info:'Bingkai foto profil'},
 {id:'frame-sakura',name:'Bingkai Sakura',price:200,info:'Bingkai foto profil'},
