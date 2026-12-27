@@ -5,8 +5,6 @@ h1,h2{margin:4px 0 10px;font-weight:600;letter-spacing:.01em}h1{font-size:1.8rem
 .sub,small{color:#d3cef0}.center{text-align:center}.dim{opacity:.55}
 .card,.row{background:#ffffff17;border:1px solid #ffffff2b;border-radius:20px;padding:16px;margin:12px 0}
 .hero{position:relative;overflow:hidden}
-.planet{position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 30% 65%,#ffe3a8,#c98fb4 55%,#5b4a93);box-shadow:0 0 40px #ffd99a55}
-.planet::after{content:'';position:absolute;inset:48px -26px;border:2px solid #ffe3a8aa;border-radius:50%;transform:rotate(-20deg)}
 .big{font-size:2rem;font-weight:700}.jp{font-size:2.4rem;text-align:center}
 .stats{display:flex;gap:12px}.stats>*{flex:1;margin:0;text-align:center}
 input,button{font:inherit;width:100%;padding:13px;margin:6px 0;border-radius:14px;border:1px solid #ffffff40}
