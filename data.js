@@ -13,4 +13,12 @@ window.LESSONS=[
 ['が','ga','penanda subjek','が menunjukkan subjek, sering untuk info baru','Apa fungsi partikel が?',['Menandai subjek, terutama info baru','Menandai waktu','Menandai alat']],
 ['だれ','dare','siapa','Setelah kata tanya sebagai subjek dipakai が','Setelah だれ (siapa) sebagai subjek, partikel apa yang dipakai?',['が (ga)','は (wa)','の (no)']]
 ]}
+,{id:'n5-wo-ni-1',level:'N5',bab:1,title:'Partikel を dan に',items:[
+['みず＿ のみます','wo','Saya minum air','を menandai benda yang dikenai tindakan','Isi partikelnya. Artinya: Saya minum air',['を (wo)','に (ni)']],
+['ほん＿ よみます','wo','Saya membaca buku','Buku adalah benda yang dibaca','Isi partikelnya. Artinya: Saya membaca buku',['を (wo)','に (ni)']],
+['を','wo','penanda objek','を dibaca o, diketik wo','Apa fungsi partikel を?',['Menandai objek','Menandai topik','Menandai kepemilikan']],
+['がっこう＿ いきます','ni','Saya pergi ke sekolah','に menandai tujuan','Isi partikelnya. Artinya: Saya pergi ke sekolah',['に (ni)','を (wo)']],
+['しちじ＿ おきます','ni','Saya bangun jam tujuh','に menandai waktu tertentu','Isi partikelnya. Artinya: Saya bangun jam tujuh',['に (ni)','を (wo)']],
+['に','ni','penanda waktu dan tujuan','に dipakai untuk jam, hari, dan tempat tujuan','Apa fungsi partikel に?',['Menandai waktu atau tujuan','Menandai objek','Menandai pertanyaan']]
+]}
 ];
