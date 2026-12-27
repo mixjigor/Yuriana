@@ -80,3 +80,16 @@ button:disabled{opacity:.5}
 .avw{position:relative;display:inline-block;line-height:0;flex:none}
 .avw .fr{position:absolute;left:50%;top:50%;width:140%;aspect-ratio:1;translate:-50% -50%;pointer-events:none}
 .art.pic{border-radius:0;object-fit:contain}
+
+
+/* Rapikan jarak foto dengan Bingkai Naga */
+.avw .ava.lg {
+  transform: scale(1.07);
+  position: relative;
+  z-index: 1;
+}
+
+.avw .fr {
+  z-index: 2;
+}
+
