@@ -26,7 +26,11 @@ const canUse=(me,t)=>t[0]==='admin'?isDev:lvl(me.xp)>=t[2];
 const titleId=me=>{const t=TITLES.find(x=>x[0]===me.title);return t&&canUse(me,t)?t[0]:isDev?'admin':'member'};
 const gelarTag=id=>`<span class="gw ${id}"><span class="gelar">${TITLES.find(t=>t[0]===id)[1].toUpperCase()}</span></span>`;
 const badge=me=>gelarTag(titleId(me));
-let bag='inv';
+let bag='inv',kana='hira';
+// baris gojuon: romaji dipisah spasi, '-' = kotak kosong
+const KANA_R=['a i u e o','ka ki ku ke ko','sa shi su se so','ta chi tsu te to','na ni nu ne no','ha hi fu he ho','ma mi mu me mo','ya - yu - yo','ra ri ru re ro','wa - - - wo','n - - - -'];
+const KANA={hira:['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や-ゆ-よ','らりるれろ','わ---を','ん----'],kata:['アイウエオ','カキクケコ','サシスセソ','タチツテト','ナニヌネノ','ハヒフヘホ','マミムメモ','ヤ-ユ-ヨ','ラリルレロ','ワ---ヲ','ン----']};
+const kanaTable=k=>`<table class="kana">${KANA[k].map((row,i)=>{const r=KANA_R[i].split(' ');return`<tr>${[...row].map((c,j)=>c==='-'?'<td class="empty"></td>':`<td><b lang="ja">${c}</b><small>${r[j]}</small></td>`).join('')}</tr>`}).join('')}</table>`;
 const ITEMS=[
 {id:'frame-casino',name:'Bingkai casino',price:5000,info:'Bingkai foto profil',img:'frame-casino.png'},
 {id:'frame-naga',name:'Bingkai Naga',price:8000,info:'Bingkai foto profil',img:'frame-naga.png'},
@@ -112,6 +116,7 @@ bag:()=>{const mine=ITEMS.filter(t=>owned(me,t.id)),all=[{id:'rename',name:'Rena
 return`<h1>Tas</h1><div class="chips">${[['inv','Inventory'],['index','Index']].map(x=>`<button data-bag="${x[0]}" class="${bag===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`+(bag==='inv'?
 (mine.length||me.cards>0?`<div class="book inv">${(me.cards>0?[{id:'rename',name:'Rename Card x'+me.cards}]:[]).concat(mine).map(t=>`<button class="tile ${me.equip===t.id?'used':''}" data-item="${t.id}">${art(t)}<small>${t.name}</small></button>`).join('')}</div>`:'<div class="card">Belum ada barang. Beli di Toko.</div>')
 :`<p class="sub">Terkumpul ${all.filter(got).length}/${all.length}</p><div class="book">${all.map(t=>`<div class="card ${got(t)?'':'none'}">${art(t)}<small>${got(t)?t.name:'???'}</small></div>`).join('')}</div>`)},
+kana:()=>`<h1>Tabel Kana</h1><div class="chips">${[['hira','Hiragana'],['kata','Katakana']].map(x=>`<button data-kana="${x[0]}" class="${kana===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>${kanaTable(kana)}`,
 job:()=>`<h1>Kerja di Jepang</h1><p class="sub">Ungkapan untuk bekerja di restoran</p>${rows(job)}`,
 set:()=>`<button class="alt back" data-tab="me">‹ Profil</button><h1>Pengaturan</h1><div class="card"><small>Nickname</small><h2>${esc(me.name)}</h2>${me.cards>0?`<input id="nm" maxlength="20" placeholder="Nickname baru"><button id="sn">Pakai Rename Card (${me.cards})</button>`:`<small>Butuh Rename Card dari Toko untuk mengganti.</small>`}</div><div class="card"><h2>Gelar</h2><p>Dipakai: ${badge(me)}</p><button class="alt" id="gl">Lihat semua gelar</button></div><button id="out" class="alt">Keluar</button>`,
 me:()=>`<div class="head"><h1>Profil</h1><button class="gear" data-tab="set" aria-label="Pengaturan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button></div><div class="center">${badge(me)}<br>${lvBadge(me.xp)}<progress max="${xpFor(lvl(me.xp)+1)-xpFor(lvl(me.xp))}" value="${me.xp-xpFor(lvl(me.xp))}"></progress><small>${xpFor(lvl(me.xp)+1)-me.xp} XP lagi ke Lv ${lvl(me.xp)+1}</small><button class="alt" id="tiers">Lihat semua tingkat</button></div><div class="center">${avatar(me,'ava lg')}<label class="pick">Ganti foto<input id="ph" type="file" accept="image/*" hidden></label></div>${isDev?'<div class="card dev"><b>Developer</b><br><small>Akun ini terdaftar sebagai developer.</small></div>':''}<div class="card"><small>ID akun (UID)</small><p class="uid">${esc(fa.currentUser.uid)}</p></div><div class="card"><h2>Status Pemain</h2>${(()=>{const lv=lvl(me.xp),c=me.history.reduce((n,r)=>n+r.correct,0),t=me.history.reduce((n,r)=>n+r.total,0);return[['Pangkat',TIERS[tierOf(lv)][0]],['Level',lv],['Total XP',me.xp],['Yuri Koin',me.coins||0],['Streak',streak+' hari'],['Materi lulus',done+'/'+LESSONS.length],['Akurasi 20 latihan terakhir',t?Math.round(c/t*100)+'%':'belum ada']].map(x=>`<p class="stat"><span>${x[0]}</span><b>${x[1]}</b></p>`).join('')})()}</div>
@@ -120,13 +125,14 @@ me:()=>`<div class="head"><h1>Profil</h1><button class="gear" data-tab="set" ari
 <div class="card"><h2>Riwayat latihan</h2>${me.history.slice(0,10).map(r=>`<p>${title(r.lesson)}: ${r.correct}/${r.total}</p>`).join('')||'<p>Belum ada latihan.</p>'}</div>`};
 document.body.classList.remove('lesson');
 const icon=d=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-view(pages[tab]()+(tab==='set'?'':`<nav>${[['home','M12 6a6 6 0 100 12 6 6 0 000-12zM3 16c-2-3 16-11 18-8','Peta'],['job','M4 8h16v11H4zM9 8V5h6v3','Kerja'],['shop','M4 9h16l-1 11H5zM9 9a3 3 0 016 0','Toko'],['bag','M5 8h14v12H5zM8 8a4 4 0 018 0M8 13h8','Tas'],['me','M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c1-6 15-6 16 0','Profil']].map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${icon(t[1])}<small>${t[2]}</small></button>`).join('')}</nav>`));
+view(pages[tab]()+(tab==='set'?'':`<nav>${[['home','M12 6a6 6 0 100 12 6 6 0 000-12zM3 16c-2-3 16-11 18-8','Peta'],['kana','M4 4h16v16H4zM4 10h16M4 15h16M10 4v16','Kana'],['job','M4 8h16v11H4zM9 8V5h6v3','Kerja'],['shop','M4 9h16l-1 11H5zM9 9a3 3 0 016 0','Toko'],['bag','M5 8h14v12H5zM8 8a4 4 0 018 0M8 13h8','Tas'],['me','M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c1-6 15-6 16 0','Profil']].map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${icon(t[1])}<small>${t[2]}</small></button>`).join('')}</nav>`));
 const each=(q,f)=>app.querySelectorAll(q).forEach(x=>x.onclick=()=>f(x.dataset));
 each('[data-tab]',d=>{tab=d.tab;render(me)});
 each('[data-lv]',d=>{level=d.lv||null;bab=null;render(me)});
 each('[data-bab]',d=>{bab=Number(d.bab)||null;render(me)});
 each('[data-id]',d=>{const l=LESSONS.find(x=>x.id===d.id);locked(l)?alert('Selesaikan materi sebelumnya dulu (minimal 80% benar).'):study(l)});
 if(tab==='shop')on('#buy',async()=>{$('#buy').disabled=true;try{await db.runTransaction(async t=>{const d=(await t.get(userRef())).data();if((d.coins||0)<PRICE)throw new Error('Koin belum cukup');t.update(userRef(),{coins:d.coins-PRICE,cards:(d.cards||0)+1})});home()}catch(e){alert(e.message);home()}});
+each('[data-kana]',d=>{kana=d.kana;render(me)});
 each('[data-bag]',d=>{bag=d.bag;render(me)});
 each('[data-item]',d=>{
 const t=ITEMS.find(x=>x.id===d.item)||{id:'rename',name:'Rename Card',info:'Dipakai di halaman Profil.'},frame=t.id.startsWith('frame'),used=me.equip===t.id;
