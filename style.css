@@ -101,3 +101,4 @@ nav button{flex:1;min-width:0}
 @keyframes kilau{from{background-position:100% 0}to{background-position:-50% 0}}
 @keyframes nyala{50%{filter:drop-shadow(0 0 12px #ff5a68)}}
 .ava.lg+.gelar,.center .gw{position:relative;z-index:3}.center>.gw{display:table;margin:30px auto 8px}
+.titles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.titles .tile{padding:16px 4px}.titles small{margin-top:8px}
