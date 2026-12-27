@@ -166,3 +166,22 @@ nav button.on svg{background:#ffffff1f;border-radius:999px;width:52px;padding:2p
 .say{max-width:calc(100% - 100px);padding:10px 16px;border-radius:16px;background:linear-gradient(120deg,#6650c8,#a95a9e)}
 .say h2{font-size:1.1rem}
 .map .banner>.chara{right:34px;bottom:-40px}
+
+/* Tombol dan layar leaderboard */
+.map .banner.has-lb .say{max-width:calc(100% - 150px)}
+.map .banner.has-lb>.chara{right:84px}
+.map .banner>.lbtn{position:absolute;right:0;top:12px;width:76px;margin:0;padding:10px 2px;border:1px solid #8fd0ff;border-radius:16px;background:linear-gradient(160deg,#2b8cff,#153a9c);color:#fff;font-size:1.6rem;box-shadow:none}
+.lbtn small{display:block;font-size:.62rem;font-weight:700}
+.lb{position:fixed;inset:0;z-index:20;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 32px;background:radial-gradient(circle at 50% 0,#3fa9ff99,transparent 55%),linear-gradient(#0d2b73,#071233);color:#fff}
+.lb>*{max-width:448px;margin-left:auto;margin-right:auto}
+.lb .back{display:block;margin-left:0;width:auto;padding:10px 18px;border:0;border-radius:999px;background:#fff;color:#0d2b73;font-weight:700}
+.lb h1{text-align:center}
+.rank{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:12px;border-radius:18px;background:#ffffff17;border:1px solid #8fd0ff40}
+.rank>b{width:30px;text-align:center;font-size:1.15rem}
+.rank .ava{width:46px;height:46px}
+.rank>span:not(.ava):not(.avw){flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;overflow:hidden}
+.rank em{font-style:normal;font-weight:700;white-space:nowrap}
+.rank.r1{border-color:#ffd76a;background:#ffd76a26}
+.rank.r2{border-color:#dbe6ff}
+.rank.r3{border-color:#ffab73}
+.rank.you{box-shadow:0 0 0 2px #5fd0ff}
