@@ -54,7 +54,23 @@ on('#in',()=>{const v=val();if(!check(v))return auth('Isi email dan password min
 on('#up',()=>{const v=val(),name=$('#nm').value.trim();if(!check(v)||!name)return auth('Isi nama, email, dan password minimal 8 karakter.');run(async()=>{signingUp=true;try{await fa.createUserWithEmailAndPassword(v.email,v.password);await fa.currentUser.updateProfile({displayName:name});await fa.currentUser.sendEmailVerification()}finally{signingUp=false}verify()})});
 on('#rs',()=>run(async()=>{await fa.sendPasswordResetEmail(val().email);auth('Jika email terdaftar, link reset sudah dikirim.')}));
 }
-let tab='home',level=null,bab=null,isDev=false;
+let tab='home',level=null,bab=null,isDev=false,board=null,synced='';
+// salinan data publik pemain untuk leaderboard
+function syncBoard(me){
+const d={name:me.name,xp:me.xp,photo:me.photo||'',equip:me.equip||'',title:me.title||''},key=fa.currentUser.uid+JSON.stringify(d);
+if(key===synced)return;synced=key;
+db.collection('board').doc(fa.currentUser.uid).set(d).catch(()=>{synced=''});
+}
+async function openBoard(me){
+tab='top';board=null;render(me);
+try{board=(await db.collection('board').orderBy('xp','desc').limit(20).get()).docs.map(x=>({id:x.id,...x.data()}))}catch(e){board=e.message}
+if(tab==='top')render(me);
+}
+function boardPage(){
+const row=(p,i)=>{const t=TITLES.find(x=>x[0]===p.title),id=t&&lvl(p.xp)>=t[2]?t[0]:'member';
+return`<div class="rank r${i+1} ${p.id===fa.currentUser.uid?'you':''}"><b>${['🥇','🥈','🥉'][i]||i+1}</b>${avatar(p,'ava')}<span><strong>${esc(p.name)}</strong>${gelarTag(id)}</span><em>Lv ${lvl(p.xp)}</em></div>`};
+return`<div class="lb"><button class="back" data-tab="home">‹ Kembali</button><h1>🏆 Leaderboard</h1>${board===null?'<p>Memuat…</p>':typeof board==='string'?`<p>Gagal memuat: ${esc(board)}</p>`:board.map(row).join('')||'<p>Belum ada pemain.</p>'}</div>`;
+}
 function verify(msg=''){
 document.body.classList.remove('lesson');
 view(`<h1>Verifikasi email</h1><div class="card"><p>Buka link verifikasi yang dikirim ke <b>${esc(fa.currentUser.email)}</b>. Cek juga folder Spam.</p><button id="ok">Sudah saya verifikasi</button><button id="again" class="alt">Kirim email verifikasi</button><button id="no" class="alt">Keluar / ganti email</button><p>${esc(msg)}</p></div>`);
@@ -103,7 +119,7 @@ const group=level?main.filter(l=>l.level===level):[];
 const babOf=l=>l.bab||Math.floor(group.indexOf(l)/3)+1;
 const babs=[...new Set(group.map(babOf))].sort((x,y)=>x-y);
 const inBab=group.filter(l=>babOf(l)===bab);
-const banner=(small,text)=>`<div class="banner"><div class="say"><small>${small}</small><h2>${esc(text)}</h2></div></div>`;
+const banner=(small,text)=>`<div class="banner ${level?'':'has-lb'}"><div class="say"><small>${small}</small><h2>${esc(text)}</h2></div>${level?'':'<button class="lbtn">🏆<small>Leaderboard</small></button>'}</div>`;
 const row=(attr,name,info,mark)=>`<button class="row" ${attr}><span>${name}<small>${info}</small></span><b>${mark}</b></button>`;
 let body;
 if(!level)body=banner('Pilih level','Mau belajar apa?')+`<div class="path list">${['N5','N4','N3','N2','N1'].map(n=>{const g=main.filter(l=>l.level===n);return row(`data-lv="${n}"`,'JLPT '+n,g.length?g.filter(passed).length+'/'+g.length+' materi lulus':'Materi sedang disiapkan','›')}).join('')}</div>`;
@@ -114,6 +130,7 @@ const top=level?'':`<div class="hud"><button class="pp" data-tab="me">${avatar(m
 <div class="quick"><div><b>🔥 ${streak}</b><small>streak</small></div><div><b>🪙 ${me.coins||0}</b><small>koin</small></div><button data-tab="job">💼 Kerja</button></div>`;
 return`<div class="map ${level?'full':''}">${top}
 ${body}</div>`},
+top:boardPage,
 shop:()=>`<h1>Toko</h1><div class="card">Saldo: <b>${me.coins||0} Yuri Koin</b><br><small>Dapat 5 koin tiap jawaban benar yang baru.</small></div><div class="card"><h2>Rename Card</h2><p>Ganti nickname satu kali. Kamu punya ${me.cards||0}.</p><button id="buy" ${(me.coins||0)<PRICE?'disabled':''}>Beli, ${PRICE} Yuri Koin</button></div>${ITEMS.map(t=>{const has=owned(me,t.id);return`<div class="card good">${art(t)}<div><b>${t.name}</b><small>${t.info}</small><button data-buy="${t.id}" ${has||(me.coins||0)<t.price?'disabled':''}>${has?'Sudah punya':t.price+' Yuri Koin'}</button></div></div>`}).join('')}`,
 bag:()=>{const mine=ITEMS.filter(t=>owned(me,t.id)),all=[{id:'rename',name:'Rename Card'},...ITEMS],got=t=>t.id==='rename'?me.cards>0:owned(me,t.id);
 return`<h1>Tas</h1><div class="chips">${[['inv','Inventory'],['index','Index']].map(x=>`<button data-bag="${x[0]}" class="${bag===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`+(bag==='inv'?
@@ -128,9 +145,11 @@ me:()=>`<div class="head"><h1>Profil</h1><button class="gear" data-tab="set" ari
 <div class="card"><h2>Riwayat latihan</h2>${me.history.slice(0,10).map(r=>`<p>${title(r.lesson)}: ${r.correct}/${r.total}</p>`).join('')||'<p>Belum ada latihan.</p>'}</div>`};
 document.body.classList.remove('lesson');
 const icon=d=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-view(pages[tab]()+(tab==='set'||(tab==='home'&&level)?'':`<nav>${[['home','M12 6a6 6 0 100 12 6 6 0 000-12zM3 16c-2-3 16-11 18-8','Peta'],['kana','M4 4h16v16H4zM4 10h16M4 15h16M10 4v16','Kana'],['shop','M4 9h16l-1 11H5zM9 9a3 3 0 016 0','Toko'],['bag','M5 8h14v12H5zM8 8a4 4 0 018 0M8 13h8','Tas'],['me','M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c1-6 15-6 16 0','Profil']].map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${icon(t[1])}<small>${t[2]}</small></button>`).join('')}</nav>`));
+view(pages[tab]()+(tab==='set'||tab==='top'||(tab==='home'&&level)?'':`<nav>${[['home','M12 6a6 6 0 100 12 6 6 0 000-12zM3 16c-2-3 16-11 18-8','Peta'],['kana','M4 4h16v16H4zM4 10h16M4 15h16M10 4v16','Kana'],['shop','M4 9h16l-1 11H5zM9 9a3 3 0 016 0','Toko'],['bag','M5 8h14v12H5zM8 8a4 4 0 018 0M8 13h8','Tas'],['me','M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c1-6 15-6 16 0','Profil']].map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${icon(t[1])}<small>${t[2]}</small></button>`).join('')}</nav>`));
 const each=(q,f)=>app.querySelectorAll(q).forEach(x=>x.onclick=()=>f(x.dataset));
 each('[data-tab]',d=>{tab=d.tab;render(me)});
+each('.lbtn',()=>openBoard(me));
+syncBoard(me);
 each('[data-lv]',d=>{level=d.lv||null;bab=null;render(me)});
 each('[data-bab]',d=>{bab=Number(d.bab)||null;render(me)});
 each('[data-id]',d=>{const l=LESSONS.find(x=>x.id===d.id);locked(l)?alert('Selesaikan materi sebelumnya dulu (minimal 80% benar).'):study(l)});
