@@ -27,6 +27,21 @@ service cloud.firestore {
           || (t in ['t100','t500','t1000','t1500','t2000']
               && request.resource.data.xp >= {'t100':4450,'t500':24450,'t1000':49450,'t1500':74450,'t2000':99450}[t]);
       }
+      // XP hanya boleh naik lewat skor terbaik SATU materi yang benar-benar ada.
+      // Setiap menambah materi di data.js, tambahkan juga id dan jumlah soalnya di sini.
+      function lessonOk(k) {
+        let max = {};
+        let n = request.resource.data;
+        let old = resource.data.best.get(k, 0);
+        return n.best.diff(resource.data.best).affectedKeys().hasOnly([k])
+          && k in max && n.best[k] is int && n.best[k] >= old && n.best[k] <= max[k]
+          && n.xp - resource.data.xp == (n.best[k] - old) * 10;
+      }
+      function bestOk() {
+        let n = request.resource.data;
+        return (n.best.diff(resource.data.best).affectedKeys().size() == 0 && n.xp == resource.data.xp)
+          || (n.history.size() > 0 && lessonOk(n.history[0].lesson));
+      }
       function changeOk() {
         let n = request.resource.data;
         let o = resource.data;
@@ -36,17 +51,18 @@ service cloud.firestore {
         let oi = o.get('items',[]);
         let ni = n.get('items',[]);
         let add = ni.removeAll(oi);
-        return (n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
+        return bestOk() && ((n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
               && ni.hasAll(oi) && add.size() == 1
               && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':400}[add[0]])
           || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (dc == 0 || dc * 2 == dx))
           || (n.name == o.name && dx == 0 && dc == -100 && dk == 1)
-          || (n.name != o.name && dx == 0 && dc == 0 && dk == -1)));
+          || (n.name != o.name && dx == 0 && dc == 0 && dk == -1))));
       }
       allow read: if mine();
       allow create: if mine() && valid() && request.resource.data.xp == 0
         && request.resource.data.get('coins',0) == 0 && request.resource.data.get('cards',0) == 0
-        && request.resource.data.get('items',[]).size() == 0;
+        && request.resource.data.get('items',[]).size() == 0
+        && request.resource.data.best.size() == 0;
       allow update: if mine() && valid() && changeOk() && titleOk();
     }
   }
