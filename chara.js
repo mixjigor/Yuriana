@@ -1,7 +1,7 @@
 (()=>{
 const app=document.querySelector('#app');
 const st=document.createElement('style');
-st.textContent='.chara{height:150px;cursor:pointer;animation:napas 3s ease-in-out infinite}.map{position:fixed}.map>.chara{position:absolute;right:0;bottom:0;z-index:2}#app .chara:not(.map>.chara){display:block;margin:8px auto}@keyframes napas{50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){.chara{animation:none}}';
+st.textContent='.chara{height:150px;cursor:pointer;animation:napas 3s ease-in-out infinite}.banner{position:relative;min-height:140px;padding-right:90px}.banner>.chara{position:absolute;right:8px;bottom:0;height:134px}.ask{display:flex;align-items:center;gap:10px;margin:12px 0}.ask>.chara{flex:none;height:170px}.ask>.jp{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}#app h2+.chara{display:block;margin:8px auto}@keyframes napas{50%{translate:0 -4px}}@media(prefers-reduced-motion:reduce){.chara{animation:none}}';
 document.head.append(st);
 const src=p=>'char-'+p+'.png';
 ['idle','kedip','senang','sedih','sapa'].forEach(p=>new Image().src=src(p));
@@ -18,8 +18,8 @@ const map=app.querySelector('.map'),f=app.querySelector('#f'),end=[...app.queryS
 const mark=f&&f.querySelector('.ok,.no');
 const next=end?'senang':mark?(mark.classList.contains('ok')?'senang':'sedih'):'idle';
 if(map||f||end){
-if(map){if(el.parentNode!==map)map.append(el)}
-else if(f){if(el.nextSibling!==f)f.before(el)}
+if(map){const bn=map.querySelector('.banner');if(el.parentNode!==bn)bn.append(el)}
+else if(f){if(!el.closest('.ask')){const q=app.querySelector('.jp'),row=document.createElement('div');row.className='ask';q.before(row);row.append(el,q)}}
 else if(el.previousSibling!==end)end.after(el);
 if(next!==mood||!el.src){clearTimeout(timer);feel(next)}
 }else el.remove();
