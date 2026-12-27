@@ -12,7 +12,7 @@ const PRICE=100;
 const badge=me=>{const g=isDev&&me.title!=='member'?'admin':'member';return`<span class="gw ${g}"><span class="gelar">${g.toUpperCase()}</span></span>`};
 let bag='inv';
 const ITEMS=[
-{id:'frame-naga',name:'Bingkai Naga',price:400,info:'Bingkai foto profil',img:'frame-naga.png'},
+{id:'frame-naga',name:'Bingkai Naga',price:8000,info:'Bingkai foto profil',img:'frame-naga.png'},
 {id:'frame-emas',name:'Bingkai Emas',price:150,info:'Bingkai foto profil'},
 {id:'frame-sakura',name:'Bingkai Sakura',price:200,info:'Bingkai foto profil'},
 {id:'frame-aurora',name:'Bingkai Aurora',price:250,info:'Bingkai foto profil'},
