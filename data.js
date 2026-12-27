@@ -1,4 +1,15 @@
-// item: [Jepang, romaji, arti, contoh/penjelasan]
+// item: [Jepang, romaji, arti, pembahasan]
 window.LESSONS=[
-{id:'partikel-wa-ga',level:'N5',bab:1,title:'Perbedaan Partikel は dan が',items:[['は (WA)','Penanda topik','Menunjukkan topik utama yang sedang dibicarakan.','私は学生です。(Watashi wa gakusei desu) = Saya adalah seorang pelajar.'],['が (GA)','Penanda subjek','Menunjukkan siapa atau apa yang melakukan sesuatu atau menjadi fokus kalimat.','猫がいます。(Neko ga imasu) = Ada seekor kucing.'],['は (WA)','Informasi umum','Digunakan untuk menyampaikan informasi atau fakta tentang suatu topik.','日本は広いです。(Nihon wa hiroi desu) = Jepang itu luas.'],['が (GA)','Penekanan subjek','Digunakan ketika ingin menekankan siapa atau apa yang melakukan sesuatu.','私が行きます。(Watashi ga ikimasu) = Saya yang akan pergi.'],['は (WA)','Perbandingan','Dapat digunakan untuk membandingkan dua hal atau menunjukkan perbedaan.','私は肉は好きですが、魚は好きではありません。(Watashi wa niku wa suki desu ga, sakana wa suki dewa arimasen) = Saya suka daging, tetapi tidak suka ikan.'],['が (GA)','Informasi baru','Sering digunakan untuk memperkenalkan sesuatu atau seseorang yang baru diketahui.','雨が降っています。(Ame ga futte imasu) = Hujan sedang turun.'],['は (WA)','Kalimat negatif','Digunakan untuk menunjukkan topik yang sedang dibicarakan dalam kalimat negatif.','私は学生ではありません。(Watashi wa gakusei dewa arimasen) = Saya bukan pelajar.'],['が (GA)','Kata tanya','Biasanya digunakan untuk menandai jawaban yang menjadi fokus pertanyaan siapa atau apa.','誰が来ますか。(Dare ga kimasu ka) = Siapa yang akan datang?'],['は dan が','Perbedaan fokus','は membicarakan topik, sedangkan が menyoroti subjek atau informasi yang menjadi fokus.','私は学生です。(Watashi wa gakusei desu) = Kalau saya, saya pelajar. / 私が学生です。(Watashi ga gakusei desu) = Sayalah pelajarnya.']]}
+{id:'n5-wa-ga-1',level:'N5',bab:1,title:'Partikel は dan が',items:[
+['わたし＿ がくせいです','wa','Saya pelajar','は menandai topik: berbicara tentang diri sendiri'],
+['これ＿ なんですか','wa','Ini apa?','Kata tanya ada di belakang, jadi pakai は'],
+['おなまえ＿ なんですか','wa','Siapa nama Anda?','Nama adalah topik yang ditanyakan'],
+['トイレ＿ どこですか','wa','Toiletnya di mana?','Toilet adalah topik, kata tanyanya どこ'],
+['きょう＿ いい てんきですね','wa','Hari ini cuacanya bagus ya','は menandai hari ini sebagai topik'],
+['だれ＿ きましたか','ga','Siapa yang datang?','Kata tanya sebagai subjek memakai が'],
+['わたしは ねこ＿ すきです','ga','Saya suka kucing','Hal yang disukai (すき) memakai が'],
+['ぞうは はな＿ ながいです','ga','Gajah belalainya panjang','Pola: topik は, bagiannya が'],
+['あそこに いぬ＿ います','ga','Di sana ada anjing','Keberadaan sesuatu yang baru disebut memakai が'],
+['どれ＿ あなたの かばんですか','ga','Yang mana tasmu?','どれ sebagai subjek memakai が']
+]}
 ];
