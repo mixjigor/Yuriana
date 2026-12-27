@@ -1,15 +1,16 @@
-// item: [Jepang, romaji, arti, pembahasan]
+// item: [Jepang, romaji, arti, pembahasan, pertanyaan, pilihan (yang PERTAMA = benar)]
+const WA=['は (wa)','が (ga)'],GA=['が (ga)','は (wa)'];
 window.LESSONS=[
-{id:'n5-wa-ga-1',level:'N5',bab:1,title:'Partikel は dan が',items:[
-['わたし＿ がくせいです','wa','Saya pelajar','は menandai topik: berbicara tentang diri sendiri'],
-['これ＿ なんですか','wa','Ini apa?','Kata tanya ada di belakang, jadi pakai は'],
-['おなまえ＿ なんですか','wa','Siapa nama Anda?','Nama adalah topik yang ditanyakan'],
-['トイレ＿ どこですか','wa','Toiletnya di mana?','Toilet adalah topik, kata tanyanya どこ'],
-['きょう＿ いい てんきですね','wa','Hari ini cuacanya bagus ya','は menandai hari ini sebagai topik'],
-['だれ＿ きましたか','ga','Siapa yang datang?','Kata tanya sebagai subjek memakai が'],
-['わたしは ねこ＿ すきです','ga','Saya suka kucing','Hal yang disukai (すき) memakai が'],
-['ぞうは はな＿ ながいです','ga','Gajah belalainya panjang','Pola: topik は, bagiannya が'],
-['あそこに いぬ＿ います','ga','Di sana ada anjing','Keberadaan sesuatu yang baru disebut memakai が'],
-['どれ＿ あなたの かばんですか','ga','Yang mana tasmu?','どれ sebagai subjek memakai が']
+{id:'n5-wa-ga-2',level:'N5',bab:1,title:'Partikel は dan が',items:[
+['わたし＿ がくせいです','wa','Saya pelajar','は menandai topik: berbicara tentang diri sendiri','Isi partikelnya. Artinya: Saya pelajar',WA],
+['トイレ＿ どこですか','wa','Toiletnya di mana?','Toilet adalah topik, kata tanyanya どこ','Isi partikelnya. Artinya: Toiletnya di mana?',WA],
+['これ＿ なんですか','wa','Ini apa?','Kata tanya ada di belakang, jadi pakai は','Isi partikelnya. Artinya: Ini apa?',WA],
+['は','wa','penanda topik','は menunjukkan hal yang sedang dibicarakan','Apa fungsi partikel は?',['Menandai topik kalimat','Menandai kepemilikan','Menandai tempat tujuan']],
+['は','wa','dibaca wa','Sebagai partikel, huruf は (ha) dibaca wa','Bagaimana は dibaca saat menjadi partikel?',['wa','ha','ba']],
+['だれ＿ きましたか','ga','Siapa yang datang?','Kata tanya sebagai subjek memakai が','Isi partikelnya. Artinya: Siapa yang datang?',GA],
+['わたしは ねこ＿ すきです','ga','Saya suka kucing','Hal yang disukai (すき) memakai が','Isi partikelnya. Artinya: Saya suka kucing',GA],
+['あそこに いぬ＿ います','ga','Di sana ada anjing','Keberadaan sesuatu yang baru disebut memakai が','Isi partikelnya. Artinya: Di sana ada anjing',GA],
+['が','ga','penanda subjek','が menunjukkan subjek, sering untuk info baru','Apa fungsi partikel が?',['Menandai subjek, terutama info baru','Menandai waktu','Menandai alat']],
+['だれ','dare','siapa','Setelah kata tanya sebagai subjek dipakai が','Setelah だれ (siapa) sebagai subjek, partikel apa yang dipakai?',['が (ga)','は (wa)','の (no)']]
 ]}
 ];
