@@ -10,7 +10,9 @@ service cloud.firestore {
         && request.auth.token.email_verified == true; }
       function valid() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['name','xp','streak','lastDay','best','history','photo','coins','cards'])
+        return d.keys().hasOnly(['name','xp','streak','lastDay','best','history','photo','coins','cards','items','equip'])
+          && d.get('items',[]) is list
+          && (d.get('equip','') == '' || d.get('items',[]).hasAny([d.get('equip','')]))
           && d.name is string && d.name.size() > 0 && d.name.size() <= 40
           && d.get('photo','') is string && d.get('photo','').size() < 100000
           && d.get('coins',0) is int && d.get('coins',0) >= 0
@@ -24,13 +26,20 @@ service cloud.firestore {
         let dx = n.xp - o.xp;
         let dc = n.get('coins',0) - o.get('coins',0);
         let dk = n.get('cards',0) - o.get('cards',0);
-        return (n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (dc == 0 || dc * 2 == dx))
+        let oi = o.get('items',[]);
+        let ni = n.get('items',[]);
+        let add = ni.removeAll(oi);
+        return (n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
+              && ni.hasAll(oi) && add.size() == 1
+              && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300}[add[0]])
+          || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (dc == 0 || dc * 2 == dx))
           || (n.name == o.name && dx == 0 && dc == -100 && dk == 1)
-          || (n.name != o.name && dx == 0 && dc == 0 && dk == -1);
+          || (n.name != o.name && dx == 0 && dc == 0 && dk == -1)));
       }
       allow read: if mine();
       allow create: if mine() && valid() && request.resource.data.xp == 0
-        && request.resource.data.get('coins',0) == 0 && request.resource.data.get('cards',0) == 0;
+        && request.resource.data.get('coins',0) == 0 && request.resource.data.get('cards',0) == 0
+        && request.resource.data.get('items',[]).size() == 0;
       allow update: if mine() && valid() && changeOk();
     }
   }
