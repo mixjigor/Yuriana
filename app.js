@@ -11,6 +11,7 @@ const fresh=name=>({name,xp:0,streak:0,lastDay:'',best:{},history:[]});
 const day=d=>new Date(Date.now()-d*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
 let signingUp=false;
 function auth(msg=''){
+document.body.classList.remove('lesson');
 view(`<h1>Yuriana です</h1><p>Belajar bahasa Jepang, selangkah demi selangkah.</p><div class="card"><input id="nm" placeholder="Nama (untuk daftar)" maxlength="40"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (min. 8)"><button id="in">Masuk</button><button id="up" class="alt">Daftar akun</button><button id="rs" class="alt">Lupa password</button><p>${esc(msg)}</p></div>`);
 const val=()=>({email:$('#em').value.trim(),password:$('#pw').value});
 const check=v=>/^\S+@\S+\.\S+$/.test(v.email)&&v.password.length>=8;
@@ -48,17 +49,20 @@ const streak=me.lastDay>=day(1)?me.streak:0;
 const title=id=>esc(LESSONS.find(l=>l.id===id)?.title||id);
 const rows=list=>list.length?list.map(l=>`<button class="row" data-id="${l.id}"><span>${esc(l.title)}<small>${l.items.length} soal</small></span><b>${passed(l)?'✓':'›'}</b></button>`).join(''):'<div class="card">Materi level ini sedang disiapkan.</div>';
 const pages={
-home:()=>`<div class="top"><div><p class="sub">こんにちは</p><h1>${esc(me.name)}</h1></div><button class="pp" data-tab="me">${avatar(me,'ava')}</button></div>
-<div class="card hero"><div class="planet"></div><small>Level ${Math.floor(me.xp/100)+1}</small><div class="big">${me.xp} XP</div><progress max="100" value="${me.xp%100}"></progress><small>${100-me.xp%100} XP lagi ke level berikutnya</small></div>
-<div class="stats"><div class="card"><div class="big">${streak}</div>hari streak</div><div class="card"><div class="big">${done}/${LESSONS.length}</div>materi lulus</div></div>
-<div class="card"><small>Misi berikutnya</small><h2>${esc(next.title)}</h2><button data-id="${next.id}">Lanjutkan belajar</button></div>`,
-learn:()=>`<h1>Belajar</h1><div class="chips">${['N5','N4','N3','N2','N1'].map(n=>`<button data-lv="${n}" class="${n===level?'on':''}">${n}</button>`).join('')}</div>${rows(main.filter(l=>l.level===level))}`,
+home:()=>{const list=main.filter(l=>l.level===level),cur=list.find(l=>!passed(l));
+const stat=(v,t)=>`<div><b>${v}</b><small>${t}</small></div>`;
+return`<div class="hud"><button class="pp" data-tab="me">${avatar(me,'ava')}</button>${stat('Lv '+(Math.floor(me.xp/100)+1),'level')}${stat(streak,'hari streak')}${stat(me.xp,'XP')}</div>
+<div class="chips">${['N5','N4','N3','N2','N1'].map(n=>`<button data-lv="${n}" class="${n===level?'on':''}">${n}</button>`).join('')}</div>
+<div class="banner"><small>Misi JLPT ${level} · ${list.filter(passed).length}/${list.length} lulus</small><h2>${esc(cur?cur.title:list.length?'Semua misi selesai!':'Materi sedang disiapkan')}</h2></div>
+<div class="path">${list.map((l,i)=>`<button class="node c${i%4} ${passed(l)?'done':''} ${l===cur?'now':''}" style="--x:${[0,70,100,70,0,-70,-100,-70][i%8]}px" data-id="${l.id}">${l===cur?'<em>Mulai</em>':''}<span>${esc(l.items[0][0].charAt(0))}</span><small>${passed(l)?'✓ ':''}${esc(l.title)}</small></button>`).join('')}</div>`},
 job:()=>`<h1>Kerja di Jepang</h1><p class="sub">Ungkapan untuk bekerja di restoran</p>${rows(job)}`,
 me:()=>`<h1>Profil</h1><div class="center">${avatar(me,'ava lg')}<label class="pick">Ganti foto<input id="ph" type="file" accept="image/*" hidden></label></div>${isDev?'<div class="card dev"><b>Developer</b><br><small>Akun ini terdaftar sebagai developer.</small></div>':''}<div class="card"><small>ID akun (UID)</small><p class="uid">${esc(fa.currentUser.uid)}</p></div><div class="card"><h2>Status Pemain</h2>${(()=>{const lv=Math.floor(me.xp/100)+1,c=me.history.reduce((n,r)=>n+r.correct,0),t=me.history.reduce((n,r)=>n+r.total,0);return[['Gelar',isDev?'Developer':lv>=10?'Kapten Galaksi':lv>=5?'Penjelajah Bintang':'Kadet Angkasa'],['Level',lv],['Total XP',me.xp],['Streak',streak+' hari'],['Materi lulus',done+'/'+LESSONS.length],['Akurasi 20 latihan terakhir',t?Math.round(c/t*100)+'%':'belum ada']].map(x=>`<p class="stat"><span>${x[0]}</span><b>${x[1]}</b></p>`).join('')})()}</div>
 <div class="card"><small>Nama</small><input id="nm" maxlength="40" value="${esc(me.name)}"><button id="sn">Simpan nama</button></div>
 <div class="card"><h2>Pencapaian</h2>${[[me.history.length,'Latihan pertama'],[me.xp>=100,'100 XP'],[streak>=3,'Streak 3 hari']].map(x=>`<p class="${x[0]?'':'dim'}">${x[0]?'🏅':'🔒'} ${x[1]}</p>`).join('')}</div>
 <div class="card"><h2>Riwayat latihan</h2>${me.history.slice(0,10).map(r=>`<p>${title(r.lesson)}: ${r.correct}/${r.total}</p>`).join('')||'<p>Belum ada latihan.</p>'}</div><button id="out" class="alt">Keluar</button>`};
-view(pages[tab]()+`<nav>${[['home','🪐','Beranda'],['learn','📖','Belajar'],['job','💼','Kerja'],['me','👤','Profil']].map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}<small>${t[2]}</small></button>`).join('')}</nav>`);
+document.body.classList.remove('lesson');
+const icon=d=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+view(pages[tab]()+`<nav>${[['home','M12 6a6 6 0 100 12 6 6 0 000-12zM3 16c-2-3 16-11 18-8','Peta'],['job','M4 8h16v11H4zM9 8V5h6v3','Kerja'],['me','M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c1-6 15-6 16 0','Profil']].map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${icon(t[1])}<small>${t[2]}</small></button>`).join('')}</nav>`);
 const each=(q,f)=>app.querySelectorAll(q).forEach(x=>x.onclick=()=>f(x.dataset));
 each('[data-tab]',d=>{tab=d.tab;render(me)});
 each('[data-lv]',d=>{level=d.lv;render(me)});
@@ -70,6 +74,7 @@ on('#out',()=>{tab='home';fa.signOut()});
 }
 }
 function study(l){
+document.body.classList.add('lesson');
 view(`<h2>${esc(l.title)}</h2>${l.items.map(x=>`<div class="card"><div class="jp">${x[0]}</div><b>${x[1]}</b>: ${x[2]}<br>${x[3]}</div>`).join('')}<button id="q">Mulai latihan</button><button id="b" class="alt">Kembali</button>`);
 on('#q',()=>quiz(l,0,0));on('#b',home);
 }
