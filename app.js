@@ -7,6 +7,7 @@ if(!ENV.apiKey||!ENV.projectId){view('<h2>Konfigurasi belum ada</h2><p>Isi varia
 firebase.initializeApp(ENV);
 const fa=firebase.auth(),db=firebase.firestore();
 const userRef=()=>db.collection('users').doc(fa.currentUser.uid);
+const alert=m=>{const n=document.createElement('div');n.className='toast';n.textContent=m;document.body.append(n);setTimeout(()=>n.remove(),2500)};
 const PRICE=100;
 let bag='inv';
 const ITEMS=[
@@ -16,7 +17,7 @@ const ITEMS=[
 {id:'planet',name:'Planet Mini',price:120,info:'Koleksi'},
 {id:'komet',name:'Kristal Komet',price:300,info:'Koleksi langka'}];
 const owned=(me,id)=>(me.items||[]).includes(id);
-const art=t=>`<i class="art ${t.id}"></i>`;
+const art=t=>t.img?`<img class="art pic" src="${t.img}" alt="">`:`<i class="art ${t.id}"></i>`;
 const fresh=name=>({name,coins:0,cards:0,xp:0,streak:0,lastDay:'',best:{},history:[]});
 const day=d=>new Date(Date.now()-d*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
 let signingUp=false;
@@ -47,7 +48,11 @@ try{isDev=(await db.collection('admins').doc(fa.currentUser.uid).get()).exists}c
 render(me);
 }
 function avatar(me,cls){
-if(ITEMS.some(t=>t.id===me.equip))cls+=' '+me.equip;
+const f=ITEMS.find(t=>t.id===me.equip);
+if(f&&f.img)return`<span class="avw">${face(me,cls)}<img class="fr" src="${f.img}" alt=""></span>`;
+return face(me,f?cls+' '+f.id:cls);
+}
+function face(me,cls){
 return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(me.photo||'')?`<img class="${cls}" src="${me.photo}" alt="Foto profil">`:`<span class="${cls}">${esc(me.name.charAt(0).toUpperCase())}</span>`;
 }
 async function setPhoto(file){
@@ -103,7 +108,7 @@ each('[data-id]',d=>{const l=LESSONS.find(x=>x.id===d.id);locked(l)?alert('Seles
 if(tab==='shop')on('#buy',async()=>{$('#buy').disabled=true;try{await db.runTransaction(async t=>{const d=(await t.get(userRef())).data();if((d.coins||0)<PRICE)throw new Error('Koin belum cukup');t.update(userRef(),{coins:d.coins-PRICE,cards:(d.cards||0)+1})});home()}catch(e){alert(e.message);home()}});
 each('[data-bag]',d=>{bag=d.bag;render(me)});
 each('[data-equip]',async d=>{try{await userRef().update({equip:me.equip===d.equip?'':d.equip});home()}catch(e){alert(e.message)}});
-each('[data-buy]',async d=>{const item=ITEMS.find(t=>t.id===d.buy);if(!confirm('Beli '+item.name+'?'))return;try{await db.runTransaction(async t=>{const u=(await t.get(userRef())).data();if(owned(u,item.id))throw new Error('Sudah punya');if((u.coins||0)<item.price)throw new Error('Koin belum cukup');t.update(userRef(),{coins:u.coins-item.price,items:[...(u.items||[]),item.id]})});home()}catch(e){alert(e.message)}});
+each('[data-buy]',async d=>{const item=ITEMS.find(t=>t.id===d.buy);try{await db.runTransaction(async t=>{const u=(await t.get(userRef())).data();if(owned(u,item.id))throw new Error('Sudah punya');if((u.coins||0)<item.price)throw new Error('Koin belum cukup');t.update(userRef(),{coins:u.coins-item.price,items:[...(u.items||[]),item.id]})});home()}catch(e){alert(e.message)}});
 if(tab==='me'){
 $('#ph').onchange=e=>setPhoto(e.target.files[0]);
 if(me.cards>0)on('#sn',async()=>{const name=$('#nm').value.trim();if(!name||name===me.name)return alert('Isi nickname baru yang berbeda.');try{await userRef().update({name,cards:me.cards-1});home()}catch(e){alert(e.message)}});
