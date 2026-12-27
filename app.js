@@ -9,17 +9,19 @@ const fa=firebase.auth(),db=firebase.firestore();
 const userRef=()=>db.collection('users').doc(fa.currentUser.uid);
 const alert=m=>{const n=document.createElement('div');n.className='toast';n.textContent=m;document.body.append(n);setTimeout(()=>n.remove(),2500)};
 const PRICE=100;
-// [nama, level minimal]
-const TIERS=[['Debu Bintang',1],['Meteor',5],['Komet',10],['Satelit',15],['Bulan',20],['Planet',30],['Bintang',40],['Nebula',55],['Galaksi',75],['Semesta',100]];
-const xpFor=L=>100*(L-1)+10*(L-1)*(L-2);
-const lvl=xp=>Math.floor((-90+Math.sqrt(8100+40*xp))/20)+1;
+// [nama, level minimal, simbol, warna gelap, warna terang]
+const TIERS=[['Stone',1,'●','#4a4a52','#8d8d99'],['Bronze',50,'▰','#7a4326','#d98a55'],['Silver',150,'▰','#526079','#b9c6dc'],['Gold',250,'▰','#8a6a12','#f0c95a'],['Emerald',350,'⬢','#17704a','#55d49a'],['Diamond',450,'◆','#1d5f86','#7fd0e8'],['Master',550,'◉','#47550f','#a9c441'],['Mythic',650,'✦','#4a2590','#a77bff'],['Ascendant',750,'▲','#8a1430','#ee5a78'],['Celestial',850,'☼','#2b5590','#e0a93a'],['Eternal',1000,'⧗','#1f2a5e','#c9a45a'],['Divine',1200,'⬙','#0f5a66','#4fd8e8'],['Transcendent',1400,'❖','#7a1f86','#f08ad0'],['Cosmic',1700,'✺','#1a1a60','#8a7bff'],['Infinity',2000,'∞','#3a2a08','#ffd76a']];
+const need=L=>Math.min(30+5*Math.floor((L-1)/10),50);
+const xpFor=L=>{let t=0;for(let k=1;k<L;k++)t+=need(k);return t};
+const lvl=xp=>{let L=1;while(xp>=need(L)){xp-=need(L);L++}return L};
 const tierOf=L=>TIERS.reduce((n,t,i)=>L>=t[1]?i:n,0);
-const pill=(i,text)=>`<span class="lvp t${i}"><i></i>${text}</span>`;
+const range=i=>TIERS[i][1]+(TIERS[i+1]?' - '+(TIERS[i+1][1]-1):'+');
+const pill=(i,text)=>`<span class="lvp ${i>8?'glow':''}" style="--a:${TIERS[i][3]};--b:${TIERS[i][4]}"><i>${TIERS[i][2]}</i>${text}</span>`;
 const lvBadge=xp=>pill(tierOf(lvl(xp)),'Lv '+lvl(xp));
 const badge=me=>{const g=isDev&&me.title!=='member'?'admin':'member';return`<span class="gw ${g}"><span class="gelar">${g.toUpperCase()}</span></span>`};
 let bag='inv';
 const ITEMS=[
-{id:'frame-naga',name:'Bingkai Naga',price:8000,info:'Bingkai foto profil',img:'frame-naga.png'},
+{id:'frame-naga',name:'Bingkai Naga',price:400,info:'Bingkai foto profil',img:'frame-naga.png'},
 {id:'frame-emas',name:'Bingkai Emas',price:150,info:'Bingkai foto profil'},
 {id:'frame-sakura',name:'Bingkai Sakura',price:200,info:'Bingkai foto profil'},
 {id:'frame-aurora',name:'Bingkai Aurora',price:250,info:'Bingkai foto profil'},
@@ -126,11 +128,13 @@ m.querySelector('.no2').onclick=()=>m.remove();
 if(frame)m.querySelector('.yes').onclick=async()=>{try{await userRef().update({equip:used?'':t.id});home()}catch(e){alert(e.message)}};
 });
 each('[data-buy]',async d=>{const item=ITEMS.find(t=>t.id===d.buy);try{await db.runTransaction(async t=>{const u=(await t.get(userRef())).data();if(owned(u,item.id))throw new Error('Sudah punya');if((u.coins||0)<item.price)throw new Error('Koin belum cukup');t.update(userRef(),{coins:u.coins-item.price,items:[...(u.items||[]),item.id]})});home()}catch(e){alert(e.message)}});
-if(tab==='me')on('#tiers',()=>{
+const showTiers=()=>{
 const L=lvl(me.xp),now=tierOf(L),m=document.createElement('div');m.className='modal';
-m.innerHTML=`<div class="scroll"><h2>Tingkat Level</h2>${TIERS.map((t,i)=>`<div class="tier ${i===now?'used':''}"><span><b>${t[0]}</b><br>${pill(i,'Lv '+t[1]+(TIERS[i+1]?' – '+(TIERS[i+1][1]-1):'+'))}</span><small>${i<now?'✓ Tercapai':i===now?'Sekarang':t[1]-L+' level lagi'}</small></div>`).join('')}<button class="alt no2">Tutup</button></div>`;
+m.innerHTML=`<div class="scroll"><h2>Lencana Level</h2>${TIERS.map((t,i)=>`<div class="tier ${i===now?'used':''}"><span><b>${t[0]}</b><br>${pill(i,'Lv '+range(i))}</span><small>${i<now?'✓ Tercapai':i===now?'Sekarang':t[1]-L+' level lagi'}</small></div>`).join('')}<div class="tier"><span><b>Admin</b><br><span class="lvp glow" style="--a:#8a1020;--b:#ff6a7a"><i>♛</i>Lv ?</span></span><small>Khusus Admin</small></div><button class="alt no2">Tutup</button></div>`;
 app.append(m);m.querySelector('.no2').onclick=()=>m.remove();
-});
+};
+app.querySelectorAll('.lvp').forEach(x=>x.onclick=e=>{e.stopPropagation();showTiers()});
+if(tab==='me')on('#tiers',showTiers);
 if(tab==='me')$('#ph').onchange=e=>setPhoto(e.target.files[0]);
 if(tab==='set'){
 if(me.cards>0)on('#sn',async()=>{const name=$('#nm').value.trim();if(!name||name===me.name)return alert('Isi nickname baru yang berbeda.');try{await userRef().update({name,cards:me.cards-1});home()}catch(e){alert(e.message)}});
