@@ -129,11 +129,15 @@ const items=[...l.items];
 for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
 quiz({...l,items},0,0);
 }
+
 function quiz(l,i,score){
 if(i===l.items.length)return save(l,score);
 const x=l.items[i],type=i%2;
-const opts=l.items.map(y=>y[2]).sort(()=>Math.random()-.5);
-view(`<p>Soal ${i+1}/${l.items.length}</p><div class="jp">${x[0]}</div>${type?'<p>Ketik romajinya</p><input id="a" autocapitalize="off"><button id="s">Jawab</button>':'<p>Apa artinya?</p>'+opts.map(o=>`<button class="alt" data-o="${esc(o)}">${o}</button>`).join('')}<div id="f"></div><button class="alt" id="x">Keluar latihan</button>`);
+const pool=l.items.filter(y=>y[2]!==x[2]).map(y=>y[2]);
+for(let j=pool.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[pool[j],pool[k]]=[pool[k],pool[j]]}
+const opts=[x[2],...pool.slice(0,3)];
+for(let j=opts.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[opts[j],opts[k]]=[opts[k],opts[j]]}
+view(`<p>Soal ${i+1}/${l.items.length}</p><div class="jp">${x[0]}</div>${type?'<p>Ketik romajinya</p><input id="a" autocapitalize="off"><button id="s">Jawab</button>':'<p>Apa artinya?</p>'+opts.map(o=>`<button class="alt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}<div id="f"></div><button class="alt" id="x">Keluar latihan</button>`);
 on('#x',home);
 let answered=false;
 const answer=ok=>{if(answered)return;answered=true;$('#f').innerHTML=`<div class="card"><b class="${ok?'ok':'no'}">${ok?'Benar':'Belum tepat'}</b><br>${x[0]} (${x[1]}) = ${x[2]}<br>${x[3]}</div><button id="n">Lanjut</button>`;on('#n',()=>quiz(l,i+1,score+ok))};
