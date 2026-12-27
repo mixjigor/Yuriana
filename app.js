@@ -11,7 +11,7 @@ const alert=m=>{const n=document.createElement('div');n.className='toast';n.text
 const PRICE=100;
 let bag='inv';
 const ITEMS=[
-{id:'frame-naga',name:'Bingkai Naga',price:8000,info:'Bingkai foto profil',img:'frame-naga.png'},
+{id:'frame-naga',name:'Bingkai Naga',price:400,info:'Bingkai foto profil',img:'frame-naga.png'},
 {id:'frame-emas',name:'Bingkai Emas',price:150,info:'Bingkai foto profil'},
 {id:'frame-sakura',name:'Bingkai Sakura',price:200,info:'Bingkai foto profil'},
 {id:'frame-aurora',name:'Bingkai Aurora',price:250,info:'Bingkai foto profil'},
@@ -129,20 +129,16 @@ const items=[...l.items];
 for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
 quiz({...l,items},0,0);
 }
-
 function quiz(l,i,score){
 if(i===l.items.length)return save(l,score);
-const x=l.items[i],type=i%2;
-const pool=l.items.filter(y=>y[2]!==x[2]).map(y=>y[2]);
-for(let j=pool.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[pool[j],pool[k]]=[pool[k],pool[j]]}
-const opts=[x[2],...pool.slice(0,3)];
-for(let j=opts.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[opts[j],opts[k]]=[opts[k],opts[j]]}
-view(`<p>Soal ${i+1}/${l.items.length}</p><div class="jp">${x[0]}</div>${type?'<p>Ketik romajinya</p><input id="a" autocapitalize="off"><button id="s">Jawab</button>':'<p>Apa artinya?</p>'+opts.map(o=>`<button class="alt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}<div id="f"></div><button class="alt" id="x">Keluar latihan</button>`);
+const x=l.items[i],blank=x[0].includes('＿'),type=!blank&&i%2;
+const opts=blank?['wa','ga']:l.items.map(y=>y[2]).sort(()=>Math.random()-.5);
+view(`<p>Soal ${i+1}/${l.items.length}</p><div class="jp">${x[0]}</div>${type?'<p>Ketik romajinya</p><input id="a" autocapitalize="off"><button id="s">Jawab</button>':(blank?'<p>Partikel apa yang tepat?</p>':'<p>Apa artinya?</p>')+opts.map(o=>`<button class="alt" data-o="${esc(o)}">${blank?(o==='wa'?'は (wa)':'が (ga)'):o}</button>`).join('')}<div id="f"></div><button class="alt" id="x">Keluar latihan</button>`);
 on('#x',home);
 let answered=false;
 const answer=ok=>{if(answered)return;answered=true;$('#f').innerHTML=`<div class="card"><b class="${ok?'ok':'no'}">${ok?'Benar':'Belum tepat'}</b><br>${x[0]} (${x[1]}) = ${x[2]}<br>${x[3]}</div><button id="n">Lanjut</button>`;on('#n',()=>quiz(l,i+1,score+ok))};
 if(type)on('#s',()=>{const v=$('#a').value.trim().toLowerCase();if(v)answer(v===x[1])});
-else app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(b.dataset.o===x[2]));
+else app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(b.dataset.o===(blank?x[1]:x[2])));
 }
 async function save(l,score){
 view('<p>Menyimpan…</p>');
