@@ -11,8 +11,6 @@ service cloud.firestore {
       function valid() {
         let d = request.resource.data;
         return d.keys().hasOnly(['name','xp','streak','lastDay','best','history','photo','coins','cards','items','equip','title'])
-          && (d.get('title','') in ['','member']
-              || (d.get('title','') == 'admin' && exists(/databases/$(database)/documents/admins/$(uid))))
           && d.get('items',[]) is list
           && (d.get('equip','') == '' || d.get('items',[]).hasAny([d.get('equip','')]))
           && d.name is string && d.name.size() > 0 && d.name.size() <= 40
@@ -21,6 +19,13 @@ service cloud.firestore {
           && d.get('cards',0) is int && d.get('cards',0) >= 0
           && d.xp is int && d.streak is int && d.best is map
           && d.history is list && d.history.size() <= 20;
+      }
+      function titleOk() {
+        let t = request.resource.data.get('title','');
+        return t == resource.data.get('title','') || t in ['','member']
+          || (t == 'admin' && exists(/databases/$(database)/documents/admins/$(uid)))
+          || (t in ['t100','t500','t1000','t1500','t2000']
+              && request.resource.data.xp >= {'t100':4450,'t500':24450,'t1000':49450,'t1500':74450,'t2000':99450}[t]);
       }
       function changeOk() {
         let n = request.resource.data;
@@ -33,7 +38,7 @@ service cloud.firestore {
         let add = ni.removeAll(oi);
         return (n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
               && ni.hasAll(oi) && add.size() == 1
-              && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':8000}[add[0]])
+              && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':400}[add[0]])
           || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (dc == 0 || dc * 2 == dx))
           || (n.name == o.name && dx == 0 && dc == -100 && dk == 1)
           || (n.name != o.name && dx == 0 && dc == 0 && dk == -1)));
@@ -42,7 +47,7 @@ service cloud.firestore {
       allow create: if mine() && valid() && request.resource.data.xp == 0
         && request.resource.data.get('coins',0) == 0 && request.resource.data.get('cards',0) == 0
         && request.resource.data.get('items',[]).size() == 0;
-      allow update: if mine() && valid() && changeOk();
+      allow update: if mine() && valid() && changeOk() && titleOk();
     }
   }
 }
