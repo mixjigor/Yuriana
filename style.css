@@ -122,3 +122,5 @@ nav button{flex:1;min-width:0}
 @keyframes nyala2{50%{filter:drop-shadow(0 0 14px #ff6ad5)}}
 .tile.lock .gw{filter:grayscale(1) opacity(.5);animation:none}
 .titles .gelar{padding-left:12px;padding-right:12px}
+
+.kana{width:100%;table-layout:fixed;border-spacing:6px}.kana td{text-align:center;padding:8px 0;border-radius:10px;background:rgba(127,127,200,.18)}.kana td.empty{background:none}.kana b{display:block;font-size:1.6rem}.kana small{opacity:.75}
