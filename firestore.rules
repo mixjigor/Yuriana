@@ -10,7 +10,9 @@ service cloud.firestore {
         && request.auth.token.email_verified == true; }
       function valid() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['name','xp','streak','lastDay','best','history','photo','coins','cards','items','equip'])
+        return d.keys().hasOnly(['name','xp','streak','lastDay','best','history','photo','coins','cards','items','equip','title'])
+          && (d.get('title','') in ['','member']
+              || (d.get('title','') == 'admin' && exists(/databases/$(database)/documents/admins/$(uid))))
           && d.get('items',[]) is list
           && (d.get('equip','') == '' || d.get('items',[]).hasAny([d.get('equip','')]))
           && d.name is string && d.name.size() > 0 && d.name.size() <= 40
@@ -31,7 +33,7 @@ service cloud.firestore {
         let add = ni.removeAll(oi);
         return (n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
               && ni.hasAll(oi) && add.size() == 1
-              && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300}[add[0]])
+              && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':400}[add[0]])
           || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (dc == 0 || dc * 2 == dx))
           || (n.name == o.name && dx == 0 && dc == -100 && dk == 1)
           || (n.name != o.name && dx == 0 && dc == 0 && dk == -1)));
