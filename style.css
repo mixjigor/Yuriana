@@ -160,3 +160,9 @@ nav button.on svg{background:#ffffff1f;border-radius:999px;width:52px;padding:2p
 .map .back{background:#f6f4ff;color:#29244f;border:0;font-weight:700;padding:10px 18px}
 /* Tombol keluar dibedakan dari pilihan jawaban */
 #x,body.lesson button#x{display:block;width:auto;margin:36px auto 0;padding:8px 18px;background:#1c1e42;color:#ffb4c4;border:1px solid #ffb4c4;border-radius:999px;box-shadow:none;font-size:.85rem}
+
+/* Banner: tanpa kotak besar, hanya balon kecil untuk tulisan */
+.map .banner{background:none;box-shadow:none;border-radius:0;padding:0;margin:4px 0 8px;min-height:92px;display:flex;align-items:center;z-index:2}
+.say{max-width:calc(100% - 100px);padding:10px 16px;border-radius:16px;background:linear-gradient(120deg,#6650c8,#a95a9e)}
+.say h2{font-size:1.1rem}
+.map .banner>.chara{right:34px;bottom:-40px}
