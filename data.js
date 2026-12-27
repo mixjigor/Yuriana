@@ -21,4 +21,16 @@ window.LESSONS=[
 ['しちじ＿ おきます','ni','Saya bangun jam tujuh','に menandai waktu tertentu','Isi partikelnya. Artinya: Saya bangun jam tujuh',['に (ni)','を (wo)']],
 ['に','ni','penanda waktu dan tujuan','に dipakai untuk jam, hari, dan tempat tujuan','Apa fungsi partikel に?',['Menandai waktu atau tujuan','Menandai objek','Menandai pertanyaan']]
 ]}
+,{id:'n5-de-e-1',level:'N5',bab:1,title:'Partikel で dan へ',items:[
+['としょかん＿ べんきょうします','de','Saya belajar di perpustakaan','で menandai tempat berlangsungnya kegiatan','Isi partikelnya. Artinya: Saya belajar di perpustakaan',['で (de)','へ (e)','を (wo)']],
+['レストラン＿ ばんごはんを たべます','de','Saya makan malam di restoran','Makan adalah kegiatan, jadi tempatnya memakai で','Isi partikelnya. Artinya: Saya makan malam di restoran',['で (de)','へ (e)','を (wo)']],
+['バス＿ がっこうに いきます','de','Saya pergi ke sekolah naik bus','で menandai alat atau kendaraan yang dipakai','Isi partikelnya. Artinya: Saya pergi ke sekolah naik bus',['で (de)','へ (e)','を (wo)']],
+['はし＿ ごはんを たべます','de','Saya makan nasi dengan sumpit','Sumpit adalah alat, jadi memakai で','Isi partikelnya. Artinya: Saya makan nasi dengan sumpit',['で (de)','へ (e)','を (wo)']],
+['にほんご＿ はなします','de','Saya berbicara dalam bahasa Jepang','で menandai bahasa yang dipakai sebagai sarana','Isi partikelnya. Artinya: Saya berbicara dalam bahasa Jepang',['で (de)','へ (e)','に (ni)']],
+['にほん＿ いきます','e','Saya pergi ke Jepang','へ menandai arah tujuan','Isi partikelnya. Artinya: Saya pergi ke Jepang',['へ (e)','で (de)','を (wo)']],
+['うち＿ かえります','e','Saya pulang ke rumah','へ menunjukkan arah pulang','Isi partikelnya. Artinya: Saya pulang ke rumah',['へ (e)','で (de)','を (wo)']],
+['ともだちが うち＿ きます','e','Teman datang ke rumah','Kata きます bergerak menuju suatu tempat, arahnya memakai へ','Isi partikelnya. Artinya: Teman datang ke rumah',['へ (e)','で (de)','を (wo)']],
+['へ','e','penanda arah','Sebagai partikel, huruf へ (he) dibaca e','Bagaimana へ dibaca saat menjadi partikel arah?',['e','he','we']],
+['で','de','penanda tempat kegiatan dan alat','で dipakai untuk tempat kegiatan, alat, dan sarana','Apa fungsi partikel で?',['Menandai tempat kegiatan atau alat','Menandai objek','Menandai topik kalimat']]
+]}
 ];
