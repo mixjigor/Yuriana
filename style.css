@@ -129,8 +129,8 @@ nav button{flex:1;min-width:0}
 body::before{background:linear-gradient(#12143acc,#12143ae6),url(bg.jpg) center/cover}
 main{padding-left:16px;padding-right:16px}
 .card,.row{background:#262955eb;border:1px solid #ffffff1f;border-radius:18px;backdrop-filter:none}
-.map{display:block;overflow-y:auto;overflow-x:hidden;padding:16px 16px 20px}
-.map .path{overflow:visible;min-height:0}
+.map{padding:16px 16px 0}
+.map .path{overflow-y:auto;min-height:0}
 .map .path.list{padding:0}
 .map .row{margin:0 0 10px}
 .hud{background:#262955eb;border:1px solid #ffffff1f;padding:14px}
