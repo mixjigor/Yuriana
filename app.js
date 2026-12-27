@@ -52,7 +52,7 @@ const rows=list=>list.length?list.map(l=>`<button class="row" data-id="${l.id}">
 const pages={
 home:()=>{const list=main.filter(l=>l.level===level),cur=list.find(l=>!passed(l));
 const stat=(v,t)=>`<div><b>${v}</b><small>${t}</small></div>`;
-return`<div class="map"><div class="hud"><button class="pp" data-tab="me">${avatar(me,'ava')}<b class="nick">${esc(me.name)}</b></button>${stat('Lv '+(Math.floor(me.xp/100)+1),'level')}${stat(streak,'hari streak')}${stat(me.xp,'XP')}${stat(me.coins||0,'Yuri Koin')}</div>
+return`<div class="map"><div class="hud"><button class="pp" data-tab="me">${avatar(me,'ava')}<span><b class="nick">${esc(me.name)}</b><small>Level ${Math.floor(me.xp/100)+1} · lihat profil ›</small></span></button><div class="nums">${stat(streak,'hari streak')}${stat(me.xp,'XP')}${stat(me.coins||0,'Yuri Koin')}</div></div>
 <div class="chips">${['N5','N4','N3','N2','N1'].map(n=>`<button data-lv="${n}" class="${n===level?'on':''}">${n}</button>`).join('')}</div>
 <div class="banner"><small>Misi JLPT ${level} · ${list.filter(passed).length}/${list.length} lulus</small><h2>${esc(cur?cur.title:list.length?'Semua misi selesai!':'Materi sedang disiapkan')}</h2></div>
 <div class="path">${list.map((l,i)=>`<button class="node c${i%4} ${passed(l)?'done':''} ${l===cur?'now':''}" style="--x:${[0,70,100,70,0,-70,-100,-70][i%8]}px" data-id="${l.id}">${l===cur?'<em>Mulai</em>':''}<span>${esc(l.items[0][0].charAt(0))}</span><small>${passed(l)?'✓ ':''}${esc(l.title)}</small></button>`).join('')}</div></div>`},
