@@ -63,3 +63,16 @@ button:disabled{opacity:.5}
 .hud .nick{font-size:1.2rem}.hud .pp span{min-width:0}.hud .pp small{font-weight:400}
 .nums{display:flex;justify-content:space-around;border-top:1px solid #ffffff2b;margin-top:8px;padding-top:6px}
 .node.locked{filter:grayscale(1) brightness(.75)}
+.ava.frame-emas{border:4px solid #ffcf4d;box-shadow:0 0 12px #ffcf4d}
+.ava.frame-sakura{border:4px dotted #ff9ec4;box-shadow:0 0 12px #ff9ec4}
+.ava.frame-aurora{border:4px double #6ff0d0;box-shadow:0 0 14px #9b7bff}
+.good{display:flex;gap:14px;align-items:center}.good>div{flex:1;min-width:0}.good small{display:block}
+.art{flex:none;display:block;width:58px;height:58px;border-radius:50%}
+.art.frame-emas{border:7px solid #ffcf4d}.art.frame-sakura{border:7px dotted #ff9ec4}.art.frame-aurora{border:8px double #6ff0d0}
+.art.planet{background:radial-gradient(circle at 30% 30%,#ffe3a8,#c98fb4 55%,#5b4a93)}
+.art.komet{width:46px;height:46px;margin:6px;border-radius:8px;rotate:45deg;background:linear-gradient(135deg,#fff,#7fd8ff,#8a6bff);box-shadow:0 0 14px #9bd8ff}
+.art.rename{border-radius:8px;height:40px;background:linear-gradient(135deg,#f3cf85,#d26aa4)}
+.book{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.book .card{margin:0;padding:12px 6px;text-align:center}.book .art{margin:0 auto 8px}.book .komet{margin:6px auto 14px}
+.book .none .art{filter:brightness(0);opacity:.45}
+.map .path.list{gap:0;padding:4px 0 24px;align-items:stretch}
+.back{width:auto;align-self:flex-start;padding:6px 14px;margin:8px 0 0}
