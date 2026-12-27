@@ -1,9 +1,4 @@
 // item: [Jepang, romaji, arti, contoh/penjelasan]
 window.LESSONS=[
-,{id:'Partikel は dan が',level:'N5',bab:1,title:'JUDUL PLANET',items:[
-['JEPANG1','ROMAJI1','ARTI1','CONTOH1'],
-['JEPANG2','ROMAJI2','ARTI2','CONTOH2'],
-['JEPANG3','ROMAJI3','ARTI3','CONTOH3'],
-['JEPANG4','ROMAJI4','ARTI4','CONTOH4']
-]}
+,{id:'partikel-wa-ga',level:'N5',bab:1,title:'Perbedaan Partikel は dan が',items:[['は (WA)','Penanda topik','Menunjukkan topik utama yang sedang dibicarakan.','私は学生です。(Watashi wa gakusei desu) = Saya adalah seorang pelajar.'],['が (GA)','Penanda subjek','Menunjukkan siapa atau apa yang melakukan sesuatu atau menjadi fokus kalimat.','猫がいます。(Neko ga imasu) = Ada seekor kucing.'],['は (WA)','Informasi umum','Digunakan untuk menyampaikan informasi atau fakta tentang suatu topik.','日本は広いです。(Nihon wa hiroi desu) = Jepang itu luas.'],['が (GA)','Penekanan subjek','Digunakan ketika ingin menekankan siapa atau apa yang melakukan sesuatu.','私が行きます。(Watashi ga ikimasu) = Saya yang akan pergi.'],['は (WA)','Perbandingan','Dapat digunakan untuk membandingkan dua hal atau menunjukkan perbedaan.','私は肉は好きですが、魚は好きではありません。(Watashi wa niku wa suki desu ga, sakana wa suki dewa arimasen) = Saya suka daging, tetapi tidak suka ikan.'],['が (GA)','Informasi baru','Sering digunakan untuk memperkenalkan sesuatu atau seseorang yang baru diketahui.','雨が降っています。(Ame ga futte imasu) = Hujan sedang turun.'],['は (WA)','Kalimat negatif','Digunakan untuk menunjukkan topik yang sedang dibicarakan dalam kalimat negatif.','私は学生ではありません。(Watashi wa gakusei dewa arimasen) = Saya bukan pelajar.'],['が (GA)','Kata tanya','Biasanya digunakan untuk menandai jawaban yang menjadi fokus pertanyaan siapa atau apa.','誰が来ますか。(Dare ga kimasu ka) = Siapa yang akan datang?'],['は dan が','Perbedaan fokus','は membicarakan topik, sedangkan が menyoroti subjek atau informasi yang menjadi fokus.','私は学生です。(Watashi wa gakusei desu) = Kalau saya, saya pelajar. / 私が学生です。(Watashi ga gakusei desu) = Sayalah pelajarnya.']]}
 ];
