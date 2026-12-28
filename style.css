@@ -264,3 +264,7 @@ body.lesson #f .card b{font-size:1.3rem}
 body.lesson #f button{width:100%;margin:0;background:#8ff0bb;color:#10312a}
 body.lesson #f:has(.no) button{background:#ffb4c4;color:#3d1020}
 @keyframes naik{from{translate:0 100%}}
+
+/* Tanpa karakter */
+.map .banner{position:relative}
+.map .banner.has-lb .say{max-width:calc(100% - 90px)}
