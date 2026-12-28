@@ -5,6 +5,18 @@ service cloud.firestore {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
+    match /board/{uid} {
+      function me() { return get(/databases/$(database)/documents/users/$(uid)).data; }
+      allow read: if request.auth != null && request.auth.token.email_verified == true;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['name','xp','photo','equip','title'])
+        && request.resource.data.name == me().name
+        && request.resource.data.xp == me().xp
+        && request.resource.data.photo == me().get('photo','')
+        && request.resource.data.equip == me().get('equip','')
+        && request.resource.data.title == me().get('title','');
+    }
     match /users/{uid} {
       function mine() { return request.auth != null && request.auth.uid == uid
         && request.auth.token.email_verified == true; }
@@ -30,7 +42,7 @@ service cloud.firestore {
       // XP hanya boleh naik lewat skor terbaik SATU materi yang benar-benar ada.
       // Setiap menambah materi di data.js, tambahkan juga id dan jumlah soalnya di sini.
       function lessonOk(k) {
-        let max = {};
+        let max = {'n5-wa-ga-2':10,'n5-wo-ni-1':6,'n5-de-e-1':10,'n5-no-mo-1':6};
         let n = request.resource.data;
         let old = resource.data.best.get(k, 0);
         return n.best.diff(resource.data.best).affectedKeys().hasOnly([k])
@@ -53,7 +65,7 @@ service cloud.firestore {
         let add = ni.removeAll(oi);
         return bestOk() && ((n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
               && ni.hasAll(oi) && add.size() == 1
-              && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':400,'frame-casino':5000}[add[0]])
+              && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':8000,'frame-casino':5000}[add[0]])
           || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (dc == 0 || dc * 2 == dx))
           || (n.name == o.name && dx == 0 && dc == -100 && dk == 1)
           || (n.name != o.name && dx == 0 && dc == 0 && dk == -1))));
