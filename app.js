@@ -67,9 +67,12 @@ try{board=(await db.collection('board').orderBy('xp','desc').limit(20).get()).do
 if(tab==='top')render(me);
 }
 function boardPage(){
-const row=(p,i)=>{const t=TITLES.find(x=>x[0]===p.title),id=t&&lvl(p.xp)>=t[2]?t[0]:'member';
-return`<div class="rank r${i+1} ${p.id===fa.currentUser.uid?'you':''}"><b>${['🥇','🥈','🥉'][i]||i+1}</b>${avatar(p,'ava')}<span><strong>${esc(p.name)}</strong>${gelarTag(id)}</span><em>Lv ${lvl(p.xp)}</em></div>`};
-return`<div class="lb"><button class="back" data-tab="home">‹ Kembali</button><h1>🏆 Leaderboard</h1>${board===null?'<p>Memuat…</p>':typeof board==='string'?`<p>Gagal memuat: ${esc(board)}</p>`:board.map(row).join('')||'<p>Belum ada pemain.</p>'}</div>`;
+const list=Array.isArray(board)?board:[],uid=fa.currentUser.uid;
+const gelar=p=>{const t=TITLES.find(x=>x[0]===p.title);return gelarTag(t&&lvl(p.xp)>=t[2]?t[0]:'member')};
+const spot=i=>{const p=list[i];return`<div class="spot s${i+1}">${p?`<div class="who"><i class="crown">👑</i>${avatar(p,'ava')}<strong>${esc(p.name)}</strong>${gelar(p)}<em>Lv ${lvl(p.xp)}</em></div>`:'<div class="who">Kosong</div>'}<div class="step">${i+1}</div></div>`};
+const row=(p,n,c)=>`<div class="rank ${c}"><b>${n}</b>${avatar(p,'ava')}<span><strong>${esc(p.name)}</strong>${gelar(p)}</span><em>Lv ${lvl(p.xp)}</em></div>`;
+const me=list.findIndex(p=>p.id===uid);
+return`<div class="lb"><div class="beams"><i></i><i></i><i></i></div><button class="back" data-tab="home">‹ Kembali</button><h1>Leaderboard</h1>${board===null?'<p>Memuat…</p>':typeof board==='string'?`<p>Gagal memuat: ${esc(board)}</p>`:`<div class="podium">${spot(1)}${spot(0)}${spot(2)}</div>${list.slice(3).map((p,i)=>row(p,i+4,p.id===uid?'you':'')).join('')}${me>=0?row(list[me],'#'+(me+1),'mine'):''}`}</div>`;
 }
 function verify(msg=''){
 document.body.classList.remove('lesson');
