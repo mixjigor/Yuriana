@@ -228,3 +228,14 @@ nav button.on svg{background:#ffffff1f;border-radius:999px;width:52px;padding:2p
 /* Mahkota selalu di depan bingkai */
 .who .crown{position:relative;z-index:3}
 .s1 .who .crown{margin-bottom:-38px}
+
+/* Jenis soal tambahan */
+.pair{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pair span{flex:1;font-size:1.3rem}
+.pair select{flex:1;padding:10px;border-radius:12px;font-size:1rem}
+textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;font-size:1rem}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+body.lesson .words button{width:auto}
+.words button:disabled{opacity:.3}
+.made{min-height:28px;font-size:1.3rem}
+.jp.long{font-size:1.8rem}
