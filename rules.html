@@ -1,0 +1,36 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pembuat let max</title>
+<style>body{font-family:system-ui,sans-serif;background:#12143a;color:#f6f4ff;max-width:480px;margin:auto;padding:16px}
+textarea{width:100%;height:55vh;box-sizing:border-box;border-radius:12px;padding:12px;font:13px/1.6 monospace}
+button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:12px;background:#f3cf85;color:#29244f;font-weight:700}
+#info{white-space:pre-line}</style></head><body>
+<h2>Baris let max</h2><p id="info">Membaca folder data…</p>
+<textarea id="out" readonly></textarea><button id="copy">Salin</button>
+<script>
+(async()=>{
+const list=[],warn=[],seen=new Set();
+for(const lv of ['n5','n4','n3','n2','n1'])for(const kat of ['bunpou','goi','kanji','dokkai']){
+const path=`data/${lv}/${kat}.json`;
+try{
+const r=await fetch(path,{cache:'no-cache'});
+if(r.status===404)continue;
+if(!r.ok)throw new Error('gagal dibuka');
+for(const m of await r.json()){
+const id=`${lv}-${kat}-${m.id}`;
+if(!/^[a-z0-9-]+$/i.test(id)||m.id===undefined){warn.push(path+': id "'+m.id+'" hanya boleh huruf, angka, dan -');continue}
+if(seen.has(id)){warn.push(path+': id "'+m.id+'" dobel');continue}
+seen.add(id);
+if(m.soal.length>10)warn.push(id+': lebih dari 10 soal, naikkan juga batas dx <= 100 di rules');
+list.push(`  '${id}':${m.soal.length}`);
+}
+}catch(e){warn.push(path+': '+e.message)}
+}
+const out=document.querySelector('#out');
+out.value='let max = {\n'+list.join(',\n')+'\n};';
+document.querySelector('#info').textContent=list.length+' materi ditemukan.'+(warn.length?'\n⚠️ '+warn.join('\n⚠️ '):'');
+document.querySelector('#copy').onclick=async e=>{
+try{await navigator.clipboard.writeText(out.value);e.target.textContent='Tersalin ✓'}
+catch(x){out.select();e.target.textContent='Tekan lama lalu salin'}
+};
+})();
+</script></body></html>
