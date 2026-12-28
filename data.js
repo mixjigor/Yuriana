@@ -24,5 +24,5 @@ learn:m.belajar||[],items:m.soal.map(pendek).map(s=>[s.jp||(s.pasangan?s.pasanga
 }));
 window.LESSONS.push(...loaded.flat());
 if(errors.length)alert('Ada file materi yang salah:\n'+errors.join('\n'));
-for(const src of ['app.js','fx.js','chara.js']){const s=document.createElement('script');s.src=src;s.async=false;document.body.append(s)}
+for(const src of ['app.js','fx.js']){const s=document.createElement('script');s.src=src;s.async=false;document.body.append(s)}
 })();
