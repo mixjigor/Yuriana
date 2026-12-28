@@ -202,7 +202,7 @@ function special(l,i,score,log){
 const x=l.items[i],s=x[7],t=x[6],mix=a=>[...a].sort(()=>Math.random()-.5),norm=v=>v.toLowerCase().replace(/[\s.,!?。、]/g,'');
 let html='',ask=s.tanya,q=s.jp||'';
 if(t==='cocok'){ask=ask||'Cocokkan Jepang dan Indonesia';q=s.pasangan.map(p=>p[0]).join('、');const R=mix(s.pasangan.map((p,n)=>n));
-html=`<div class="match"><div>${s.pasangan.map((p,n)=>`<button class="alt" data-l="${n}">${esc(p[0])}</button>`).join('')}</div><div>${R.map(n=>`<button class="alt" data-r="${n}">${esc(s.pasangan[n][1])}</button>`).join('')}</div></div><button id="s">Jawab</button>`;}
+html=`<div class="match"><div>${s.pasangan.map((p,n)=>`<button class="alt" data-l="${n}">${esc(p[0])}</button>`).join('')}</div><div>${R.map(n=>`<button class="alt" data-r="${n}">${esc(s.pasangan[n][1])}</button>`).join('')}</div></div>`;}
 else if(t==='susun'){ask=ask||'Buat kalimat: '+s.arti;q=s.arti;html=`<div class="made card"></div><div class="words">${mix(s.kata.map((w,n)=>[w,n])).map(([w,n])=>`<button class="alt" data-w="${n}">${esc(w)}</button>`).join('')}</div><button class="alt" id="r">Ulangi</button><button id="s">Jawab</button>`;}
 else if(t==='bs'){ask=ask||'Kalimat ini benar atau salah?';html='<button class="alt" data-b="1">Benar</button><button class="alt" data-b="0">Salah</button>';}
 else{ask=ask||'Jawab dengan mengetik';html='<textarea id="a" rows="3" autocapitalize="off"></textarea><button id="s">Jawab</button>';}
@@ -215,15 +215,15 @@ $('#f').innerHTML=`<div class="card"><b class="${ok?'ok':'no'}">${ok?'Benar':'Be
 on('#n',()=>quiz(l,i+1,score+ok,log))};
 all('[data-w]').forEach(b=>b.onclick=()=>{if(done)return;made.push(s.kata[b.dataset.w]);b.disabled=true;$('.made').textContent=made.join(' ')});
 all('#r').forEach(b=>b.onclick=()=>{if(done)return;made=[];all('[data-w]').forEach(w=>w.disabled=false);$('.made').textContent=''});
-const paint=()=>{const keys=Object.keys(pair);
-all('[data-l]').forEach(b=>{const n=b.dataset.l;b.className='alt '+(n in pair?'p'+keys.indexOf(n):'')+(n===sel?' pick':'')});
-all('[data-r]').forEach(b=>{const n=keys.find(k=>pair[k]===b.dataset.r);b.className='alt '+(n===undefined?'':'p'+keys.indexOf(n))})};
-all('[data-l]').forEach(b=>b.onclick=()=>{if(done)return;sel=b.dataset.l;delete pair[sel];paint()});
-all('[data-r]').forEach(b=>b.onclick=()=>{if(done||sel===null)return;for(const k in pair)if(pair[k]===b.dataset.r)delete pair[k];pair[sel]=b.dataset.r;sel=null;paint()});
+let left=t==='cocok'?s.pasangan.length:0;const wrong=[];
+all('[data-l]').forEach(b=>b.onclick=()=>{if(done)return;sel=b;all('[data-l]').forEach(o=>o.classList.toggle('pick',o===b))});
+all('[data-r]').forEach(b=>b.onclick=()=>{if(done||!sel)return;const a=sel,P=s.pasangan,l=P[a.dataset.l],r=P[b.dataset.r];sel=null;a.classList.remove('pick');
+if(l[1]!==r[1]){wrong.push(l[0]+' = '+r[1]);[a,b].forEach(o=>{o.classList.add('miss');setTimeout(()=>o.classList.remove('miss'),500)});return}
+[a,b].forEach(o=>{o.disabled=true;o.classList.add('gone')});
+if(!--left)finish(!wrong.length,wrong.length?'Sempat salah: '+wrong.join(', '):'Semua tepat',P.map(p=>p[0]+' = '+p[1]).join(', '))});
 all('[data-b]').forEach(b=>b.onclick=()=>{const say=b.dataset.b==='1';finish(say===s.benar,say?'Benar':'Salah',s.benar?'Benar':'Salah')});
 all('#s').forEach(b=>b.onclick=()=>{
-if(t==='cocok'){const P=s.pasangan;if(Object.keys(pair).length<P.length)return;const got=P.map((p,n)=>P[pair[n]][1]);finish(got.every((v,n)=>v===P[n][1]),got.map((v,n)=>P[n][0]+' = '+v).join(', '),P.map(p=>p[0]+' = '+p[1]).join(', '))}
-else if(t==='susun'){if(made.length<s.kata.length)return;finish(made.join('')===s.kata.join(''),made.join(' '),s.kata.join(' '))}
+if(t==='susun'){if(made.length<s.kata.length)return;finish(made.join('')===s.kata.join(''),made.join(' '),s.kata.join(' '))}
 else{const v=$('#a').value.trim();if(v)finish(s.jawaban.some(j=>norm(j)===norm(v)),v,s.jawaban[0])}});
 }
 function quiz(l,i,score,log=[]){
