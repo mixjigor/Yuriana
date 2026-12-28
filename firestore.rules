@@ -42,7 +42,7 @@ service cloud.firestore {
       // XP hanya boleh naik lewat skor terbaik SATU materi yang benar-benar ada.
       // Setiap menambah materi di data.js, tambahkan juga id dan jumlah soalnya di sini.
       function lessonOk(k) {
-        let max = {'n5-wa-ga-2':10,'n5-wo-ni-1':6,'n5-de-e-1':10,'n5-no-mo-1':6};
+        let max = {'n5-goi-salam':1};
         let n = request.resource.data;
         let old = resource.data.best.get(k, 0);
         return n.best.diff(resource.data.best).affectedKeys().hasOnly([k])
