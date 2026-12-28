@@ -82,7 +82,7 @@ on('#again',async()=>{try{await fa.currentUser.sendEmailVerification();verify('E
 on('#no',()=>fa.signOut());
 }
 async function home(){
-view('<p class="center">Memuat…</p>');
+view('<div class="dots" role="status" aria-label="Memuat"><i></i><i></i><i></i></div>');
 let me;
 try{const d=await userRef().get();if(d.exists)me=d.data();else{me=fresh((fa.currentUser.displayName||'Pelajar').slice(0,40));await userRef().set(me)}}
 catch(e){view(`<p>Gagal memuat: ${esc(e.message)}</p><button id="re">Coba lagi</button>`);return on('#re',home)}
