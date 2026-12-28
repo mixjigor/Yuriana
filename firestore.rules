@@ -42,7 +42,7 @@ service cloud.firestore {
       // XP hanya boleh naik lewat skor terbaik SATU materi yang benar-benar ada.
       // Setiap menambah materi di data.js, tambahkan juga id dan jumlah soalnya di sini.
       function lessonOk(k) {
-        let max = {'n5-goi-salam':1};
+        let max = {'n5-goi-hewan':20};
         let n = request.resource.data;
         let old = resource.data.best.get(k, 0);
         return n.best.diff(resource.data.best).affectedKeys().hasOnly([k])
@@ -66,7 +66,7 @@ service cloud.firestore {
         return bestOk() && ((n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
               && ni.hasAll(oi) && add.size() == 1
               && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':8000,'frame-casino':5000}[add[0]])
-          || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (dc == 0 || dc * 2 == dx))
+          || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 200 && (dc == 0 || dc * 2 == dx))
           || (n.name == o.name && dx == 0 && dc == -100 && dk == 1)
           || (n.name != o.name && dx == 0 && dc == 0 && dk == -1))));
       }
