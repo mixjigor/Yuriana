@@ -1,17 +1,229 @@
 [
-  {
-    "id": "salam",
-    "bab": 1,
-    "judul": "Salam",
-    "soal": [
-      {
-        "jp": "ありがとう",
-        "romaji": "arigatou",
-        "arti": "terima kasih",
-        "penjelasan": "Ucapan terima kasih",
-        "tanya": "Apa arti ありがとう?",
-        "pilihan": ["Terima kasih", "Selamat pagi", "Maaf"]
-      }
+ {
+  "id": "hewan",
+  "bab": 1,
+  "judul": "Hewan",
+  "belajar": [
+   "いぬ (inu) = anjing",
+   "ねこ (neko) = kucing",
+   "とり (tori) = burung",
+   "さかな (sakana) = ikan",
+   "うま (uma) = kuda",
+   "うし (ushi) = sapi",
+   "ぶた (buta) = babi",
+   "さる (saru) = monyet",
+   "ぞう (zou) = gajah",
+   "これは〜です = ini ~",
+   "それは〜です = itu ~",
+   "〜じゃありません = bukan ~"
+  ],
+  "soal": [
+   {
+    "jp": "いぬ",
+    "tanya": "Apa arti いぬ?",
+    "pilihan": [
+     "Anjing",
+     "Kucing",
+     "Burung"
+    ],
+    "penjelasan": "いぬ = anjing"
+   },
+   {
+    "jp": "ねこ",
+    "tanya": "Apa arti ねこ?",
+    "pilihan": [
+     "Kucing",
+     "Ikan",
+     "Anjing"
+    ],
+    "penjelasan": "ねこ = kucing"
+   },
+   {
+    "jp": "とり",
+    "tanya": "Apa arti とり?",
+    "pilihan": [
+     "Burung",
+     "Sapi",
+     "Kuda"
+    ],
+    "penjelasan": "とり = burung"
+   },
+   {
+    "jp": "さかな",
+    "tanya": "Apa arti さかな?",
+    "pilihan": [
+     "Ikan",
+     "Burung",
+     "Kucing"
+    ],
+    "penjelasan": "さかな = ikan"
+   },
+   {
+    "jp": "うま",
+    "tanya": "Apa arti うま?",
+    "pilihan": [
+     "Kuda",
+     "Sapi",
+     "Babi"
+    ],
+    "penjelasan": "うま = kuda"
+   },
+   {
+    "jp": "うし",
+    "tanya": "Apa arti うし?",
+    "pilihan": [
+     "Sapi",
+     "Kuda",
+     "Ikan"
+    ],
+    "penjelasan": "うし = sapi"
+   },
+   {
+    "jp": "ぶた",
+    "tanya": "Apa arti ぶた?",
+    "pilihan": [
+     "Babi",
+     "Anjing",
+     "Sapi"
+    ],
+    "penjelasan": "ぶた = babi"
+   },
+   {
+    "jp": "さる",
+    "tanya": "Apa arti さる?",
+    "pilihan": [
+     "Monyet",
+     "Gajah",
+     "Kucing"
+    ],
+    "penjelasan": "さる = monyet"
+   },
+   {
+    "tipe": "cocok",
+    "pasangan": [
+     [
+      "いぬ",
+      "anjing"
+     ],
+     [
+      "ねこ",
+      "kucing"
+     ],
+     [
+      "とり",
+      "burung"
+     ]
     ]
-  }
+   },
+   {
+    "tipe": "cocok",
+    "pasangan": [
+     [
+      "うま",
+      "kuda"
+     ],
+     [
+      "うし",
+      "sapi"
+     ],
+     [
+      "ぶた",
+      "babi"
+     ]
+    ]
+   },
+   {
+    "tipe": "cocok",
+    "pasangan": [
+     [
+      "さかな",
+      "ikan"
+     ],
+     [
+      "さる",
+      "monyet"
+     ],
+     [
+      "ぞう",
+      "gajah"
+     ]
+    ]
+   },
+   {
+    "tipe": "esai",
+    "tanya": "Tulis bahasa Jepang dari \"anjing\"",
+    "jawaban": [
+     "いぬ",
+     "inu"
+    ],
+    "penjelasan": "いぬ (inu)"
+   },
+   {
+    "tipe": "esai",
+    "tanya": "Tulis bahasa Jepang dari \"kucing\"",
+    "jawaban": [
+     "ねこ",
+     "neko"
+    ],
+    "penjelasan": "ねこ (neko)"
+   },
+   {
+    "tipe": "esai",
+    "tanya": "Tulis bahasa Jepang dari \"ikan\"",
+    "jawaban": [
+     "さかな",
+     "sakana"
+    ],
+    "penjelasan": "さかな (sakana)"
+   },
+   {
+    "tipe": "susun",
+    "arti": "Ini anjing",
+    "kata": [
+     "これは",
+     "いぬ",
+     "です"
+    ],
+    "penjelasan": "これはいぬです"
+   },
+   {
+    "tipe": "susun",
+    "arti": "Itu kucing",
+    "kata": [
+     "それは",
+     "ねこ",
+     "です"
+    ],
+    "penjelasan": "それはねこです"
+   },
+   {
+    "tipe": "susun",
+    "arti": "Ini bukan ikan",
+    "kata": [
+     "これは",
+     "さかな",
+     "じゃありません"
+    ],
+    "penjelasan": "これはさかなじゃありません"
+   },
+   {
+    "tipe": "bs",
+    "jp": "ぞう = gajah",
+    "benar": true,
+    "penjelasan": "ぞう artinya gajah"
+   },
+   {
+    "tipe": "bs",
+    "jp": "うま = sapi",
+    "benar": false,
+    "penjelasan": "うま artinya kuda"
+   },
+   {
+    "tipe": "bs",
+    "jp": "これはとりです = Ini burung",
+    "benar": true,
+    "penjelasan": "とり artinya burung"
+   }
+  ]
+ }
 ]
