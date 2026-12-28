@@ -268,3 +268,17 @@ body.lesson #f:has(.no) button{background:#ffb4c4;color:#3d1020}
 /* Tanpa karakter */
 .map .banner{position:relative}
 .map .banner.has-lb .say{max-width:calc(100% - 90px)}
+
+/* Kitsune lili */
+.map .banner.has-lb{min-height:104px}
+.map .banner.has-lb .say{max-width:calc(100% - 178px)}
+.map .banner>.kit{position:absolute;right:84px;bottom:0;width:86px;max-height:108px;object-fit:contain;object-position:bottom;animation:napas2 3s ease-in-out infinite}
+@keyframes napas2{50%{translate:0 -4px}}
+body.lesson #f:not(:empty){overflow:visible;max-height:none}
+body.lesson #f .card{max-height:45vh;overflow-y:auto}
+body.lesson main:has(#f:not(:empty)){padding-bottom:75vh}
+#f .peek{position:absolute;bottom:calc(100% - 10px);right:24px;width:128px;pointer-events:none;animation:manjat .4s ease-in-out .28s 2 alternate}
+#f .peek.up{animation:muncul .25s ease-out}
+@keyframes manjat{to{translate:0 -10px}}
+@keyframes muncul{from{translate:0 14px}}
+@media(prefers-reduced-motion:reduce){.kit,#f .peek{animation:none!important}}
