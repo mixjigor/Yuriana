@@ -285,3 +285,19 @@ body.lesson main:has(#f:not(:empty)){padding-bottom:75vh}
 
 /* Garis syal kitsune pas di garis atas lembar */
 #f .peek{bottom:calc(100% - 1px);right:40px;animation:muncul .25s ease-out}
+
+/* Intro saat app dibuka, hilang sendiri */
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#4a3f9e,#12143a 70%);color:#fff;animation:tutup .5s ease-in 1.8s forwards}
+#splash img{width:200px;animation:lompat .8s cubic-bezier(.3,1.6,.5,1) both}
+#splash h1{margin:14px 0 0;font-size:2.2rem;letter-spacing:.06em;animation:naikteks .6s ease-out .4s both}
+#splash p{margin:2px 0;color:#f3cf85;animation:naikteks .6s ease-out .6s both}
+@keyframes lompat{from{opacity:0;scale:.4;translate:0 60px}}
+@keyframes naikteks{from{opacity:0;translate:0 18px}}
+@keyframes tutup{to{opacity:0;visibility:hidden}}
+
+/* Titik-titik memuat di tengah layar */
+.dots{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:16px}
+.dots i{width:20px;height:20px;border-radius:50%;background:#f6f4ff;animation:titik 1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+@keyframes titik{0%,60%,100%{opacity:.35}30%{opacity:1;translate:0 -16px}}
