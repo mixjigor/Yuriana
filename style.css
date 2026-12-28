@@ -18,7 +18,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#2d2c61f2;bor
 nav button{border:0;background:none;margin:0;padding:6px}nav small{display:block;color:inherit}nav button.on{color:#f3cf85;background:#ffffff17}
 .ok{color:#8ff0bb}.no{color:#ffb4c4}
 body{background:#2f3466}
-body::before{content:'';position:fixed;inset:0;z-index:-2;background:linear-gradient(#1c1a4033,#1c1a4066),url(bg.jpg) center/cover}
+body::before{content:'';position:fixed;inset:0;z-index:-2;background:linear-gradient(#1c1a4033,#1c1a4066),url(img/latar/bg.jpg) center/cover}
 .card,.row{background:#2a27588c;backdrop-filter:blur(8px)}
 .dev{border-color:#f3cf85}.uid{word-break:break-all;user-select:all;margin:0}
 .meteor{position:fixed;top:-160px;width:2px;height:130px;z-index:-1;pointer-events:none;border-radius:2px;background:linear-gradient(transparent,#b9a8ff 60%,#fff);box-shadow:0 0 8px #c9a8ff;rotate:14deg;animation:fall linear forwards}
@@ -126,7 +126,7 @@ nav button{flex:1;min-width:0}
 .kana{width:100%;table-layout:fixed;border-spacing:6px}.kana td{text-align:center;padding:8px 0;border-radius:10px;background:rgba(127,127,200,.18)}.kana td.empty{background:none}.kana b{display:block;font-size:1.6rem}.kana small{opacity:.75}
 
 /* Desain lega: tema sama, susunan lebih rapi */
-body::before{background:linear-gradient(#12143acc,#12143ae6),url(bg.jpg) center/cover}
+body::before{background:linear-gradient(#12143acc,#12143ae6),url(img/latar/bg.jpg) center/cover}
 main{padding-left:16px;padding-right:16px}
 .card,.row{background:#262955eb;border:1px solid #ffffff1f;border-radius:18px;backdrop-filter:none}
 .map{padding:16px 16px 0}
