@@ -8,12 +8,12 @@ g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);
 o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15);
 });
 // suara benar (naik) dan salah (turun)
-['senang','sedih'].forEach(p=>new Image().src=`kitsune-${p}.png`);
+['senang','sedih'].forEach(p=>new Image().src=`img/kitsune/kitsune-${p}.png`);
 window.sfx=ok=>{
 // kitsune senang atau sedih di atas lembar hasil
 setTimeout(()=>{
 const box=document.querySelector('#f');if(!box)return;
-const k=new Image();k.className='peek';k.alt='';k.src=`kitsune-${ok?'senang':'sedih'}.png`;box.prepend(k);
+const k=new Image();k.className='peek';k.alt='';k.src=`img/kitsune/kitsune-${ok?'senang':'sedih'}.png`;box.prepend(k);
 },0);
 ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
 (ok?[523,659,784,1047]:[311,233,175]).forEach((f,n)=>{
