@@ -1,0 +1,17 @@
+[
+  {
+    "id": "salam",
+    "bab": 1,
+    "judul": "Salam",
+    "soal": [
+      {
+        "jp": "ありがとう",
+        "romaji": "arigatou",
+        "arti": "terima kasih",
+        "penjelasan": "Ucapan terima kasih",
+        "tanya": "Apa arti ありがとう?",
+        "pilihan": ["Terima kasih", "Selamat pagi", "Maaf"]
+      }
+    ]
+  }
+]
