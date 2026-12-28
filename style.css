@@ -185,3 +185,28 @@ nav button.on svg{background:#ffffff1f;border-radius:999px;width:52px;padding:2p
 .rank.r2{border-color:#dbe6ff}
 .rank.r3{border-color:#ffab73}
 .rank.you{box-shadow:0 0 0 2px #5fd0ff}
+
+/* Podium dan cahaya bergerak */
+.lb{isolation:isolate;overflow-x:hidden}
+.lb>:not(.beams){position:relative}
+.beams{position:fixed;inset:0;z-index:-1;max-width:none!important;pointer-events:none;overflow:hidden}
+.beams i{position:absolute;top:-12%;left:50%;width:150px;margin-left:-75px;height:95%;transform-origin:top center;background:linear-gradient(#bfe6ffaa,#4fb4ff00);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(8px);animation:sorot 6s ease-in-out infinite alternate}
+.beams i:nth-child(2){animation-delay:-2s;animation-duration:8s}
+.beams i:nth-child(3){animation-delay:-5s;animation-duration:7s}
+@keyframes sorot{from{rotate:-28deg;opacity:.35}to{rotate:28deg;opacity:.85}}
+.podium{display:flex;align-items:flex-end;gap:8px;margin-bottom:18px}
+.spot{flex:1;min-width:0;text-align:center}
+.who{display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:8px}
+.who strong{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.who .ava{width:64px;height:64px}
+.who .gw{max-width:100%;zoom:.65}
+.who em{font-style:normal;font-weight:800;color:#ffd76a}
+.s1 .who .ava{width:84px;height:84px}
+.crown{font-style:normal;font-size:1.8rem;margin-bottom:-8px;animation:mahkota 2s ease-in-out infinite}
+@keyframes mahkota{50%{translate:0 -5px}}
+.s2 .crown,.s3 .crown{font-size:1.3rem}
+.step{height:72px;display:grid;place-items:center;border-radius:14px 14px 0 0;font-size:2rem;font-weight:800;background:linear-gradient(#aebbd5,#3b4766)}
+.s1 .step{height:110px;background:linear-gradient(#ffd76a,#7a5512)}
+.s3 .step{height:52px;background:linear-gradient(#e59a5f,#6a3818)}
+.rank.mine{position:sticky;bottom:0;background:#2a2378;border-color:#9d8cff}
+@media(prefers-reduced-motion:reduce){.beams i,.crown{animation:none}}
