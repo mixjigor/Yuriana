@@ -7,6 +7,16 @@ o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(1500,
 g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);
 o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15);
 });
+// suara benar (naik) dan salah (turun)
+window.sfx=ok=>{
+ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+(ok?[523,659,784,1047]:[311,233,175]).forEach((f,n)=>{
+const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.12+n*(ok?.09:.16);
+o.type=ok?'triangle':'sawtooth';o.frequency.value=f;
+g.gain.setValueAtTime(ok?.2:.1,t);g.gain.exponentialRampToValueAtTime(.001,t+(ok?.25:.3));
+o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.35);
+});
+};
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const sky=document.createElement('div');sky.id='sky';document.body.append(sky);
 setInterval(()=>{
