@@ -253,3 +253,14 @@ body.lesson .match button{width:100%;min-height:58px;margin:0 0 12px}
 body.lesson .match button.pick{border-color:#f3cf85;background:#5a4a86}
 body.lesson .match button.miss{background:#8a2942;border-color:#ffb4c4}
 body.lesson .match button.gone{visibility:hidden}
+
+/* Lembar hasil dari bawah */
+body.lesson main:has(#f:not(:empty)){padding-bottom:65vh}
+body.lesson main:has(#f:not(:empty)) #x{display:none}
+body.lesson #f:not(:empty){position:fixed;z-index:15;left:0;right:0;bottom:0;max-width:480px;max-height:60vh;overflow-y:auto;margin:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#173f3a;border-top:3px solid #8ff0bb;animation:naik .28s ease-out}
+body.lesson #f:has(.no){background:#4a1f35;border-color:#ffb4c4}
+body.lesson #f .card{background:none;border:0;padding:0;margin:0 0 14px;color:#f6f4ff}
+body.lesson #f .card b{font-size:1.3rem}
+body.lesson #f button{width:100%;margin:0;background:#8ff0bb;color:#10312a}
+body.lesson #f:has(.no) button{background:#ffb4c4;color:#3d1020}
+@keyframes naik{from{translate:0 100%}}
