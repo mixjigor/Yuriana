@@ -209,18 +209,18 @@ else{ask=ask||'Jawab dengan mengetik';html='<textarea id="a" rows="3" autocapita
 view(`<p>Soal ${i+1}/${l.items.length}</p>${t==='cocok'||t==='susun'?'':`<div class="jp long">${esc(q)}</div>`}<p>${esc(ask)}</p>${html}<div id="f"></div><button class="alt" id="x">✕ Keluar latihan</button>`);
 on('#x',home);
 const all=v=>[...document.querySelectorAll(v)];let done=false,made=[],sel=null;const pair={};
-const finish=(ok,yours,right)=>{if(done)return;done=true;
+const finish=(ok,yours,right,head)=>{if(done)return;done=true;window.sfx?.(ok);
 log.push({q,ask,yours,right,why:s.penjelasan||'',ok});
-$('#f').innerHTML=`<div class="card"><b class="${ok?'ok':'no'}">${ok?'Benar':'Belum tepat'}</b><br>Jawaban: ${esc(right)}<br>${esc(s.penjelasan||'')}</div><button id="n">Lanjut</button>`;
+$('#f').innerHTML=`<div class="card"><b class="${ok?'ok':'no'}">${head||(ok?'Benar':'Belum tepat')}</b><br>${head?'Yang perlu diingat':'Jawaban'}: ${esc(right)}<br>${esc(s.penjelasan||'')}</div><button id="n">Lanjut</button>`;
 on('#n',()=>quiz(l,i+1,score+ok,log))};
 all('[data-w]').forEach(b=>b.onclick=()=>{if(done)return;made.push(s.kata[b.dataset.w]);b.disabled=true;$('.made').textContent=made.join(' ')});
 all('#r').forEach(b=>b.onclick=()=>{if(done)return;made=[];all('[data-w]').forEach(w=>w.disabled=false);$('.made').textContent=''});
 let left=t==='cocok'?s.pasangan.length:0;const wrong=[];
 all('[data-l]').forEach(b=>b.onclick=()=>{if(done)return;sel=b;all('[data-l]').forEach(o=>o.classList.toggle('pick',o===b))});
 all('[data-r]').forEach(b=>b.onclick=()=>{if(done||!sel)return;const a=sel,P=s.pasangan,l=P[a.dataset.l],r=P[b.dataset.r];sel=null;a.classList.remove('pick');
-if(l[1]!==r[1]){wrong.push(l[0]+' = '+r[1]);[a,b].forEach(o=>{o.classList.add('miss');setTimeout(()=>o.classList.remove('miss'),500)});return}
+if(l[1]!==r[1]){wrong.push(l[0]+' = '+l[1]);[a,b].forEach(o=>{o.classList.add('miss');setTimeout(()=>o.classList.remove('miss'),500)});return}
 [a,b].forEach(o=>{o.disabled=true;o.classList.add('gone')});
-if(!--left)finish(!wrong.length,wrong.length?'Sempat salah: '+wrong.join(', '):'Semua tepat',P.map(p=>p[0]+' = '+p[1]).join(', '))});
+if(!--left)finish(!wrong.length,wrong.length?'Salah '+wrong.length+' kali':'Semua tepat',wrong.length?[...new Set(wrong)].join(', '):'semua pasangan tepat',wrong.length?'Salah '+wrong.length+' kali, sisanya benar':'')});
 all('[data-b]').forEach(b=>b.onclick=()=>{const say=b.dataset.b==='1';finish(say===s.benar,say?'Benar':'Salah',s.benar?'Benar':'Salah')});
 all('#s').forEach(b=>b.onclick=()=>{
 if(t==='susun'){if(made.length<s.kata.length)return;finish(made.join('')===s.kata.join(''),made.join(' '),s.kata.join(' '))}
@@ -238,7 +238,7 @@ const ask=x[4]||(type?'Ketik romajinya (cara bacanya)':blank?'Partikel apa yang 
 view(`<p>Soal ${i+1}/${l.items.length}</p><div class="jp">${x[0]}</div><p>${ask}</p>${type?'<input id="a" autocapitalize="off"><button id="s">Jawab</button>':opts.map(o=>`<button class="alt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}<div id="f"></div><button class="alt" id="x">✕ Keluar latihan</button>`);
 on('#x',home);
 let answered=false;
-const answer=(ok,yours)=>{if(answered)return;answered=true;
+const answer=(ok,yours)=>{if(answered)return;answered=true;window.sfx?.(ok);
 log.push({q:x[0],ask,yours,right:type?x[1]:right,why:x[3],ok});
 $('#f').innerHTML=`<div class="card"><b class="${ok?'ok':'no'}">${ok?'Benar':'Belum tepat'}</b><br>Jawaban: ${esc(type?x[1]:right)}<br>${x[3]}</div><button id="n">Lanjut</button>`;
 on('#n',()=>quiz(l,i+1,score+ok,log))};
