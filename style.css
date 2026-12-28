@@ -210,3 +210,13 @@ nav button.on svg{background:#ffffff1f;border-radius:999px;width:52px;padding:2p
 .s3 .step{height:52px;background:linear-gradient(#e59a5f,#6a3818)}
 .rank.mine{position:sticky;bottom:0;background:#2a2378;border-color:#9d8cff}
 @media(prefers-reduced-motion:reduce){.beams i,.crown{animation:none}}
+
+/* Tombol leaderboard: ikon podium dan cahaya bergerak */
+.map .banner>.lbtn{overflow:hidden;isolation:isolate;top:8px;width:78px;padding:12px 6px 8px;background:linear-gradient(160deg,#2b8cff,#0d2b73);box-shadow:0 0 14px #3fa9ff99}
+.lbtn::before{content:"";position:absolute;inset:-50%;z-index:-1;background:conic-gradient(transparent 0 60deg,#bfe6ff88 90deg,transparent 120deg 240deg,#bfe6ff55 270deg,transparent 300deg);animation:putar 4s linear infinite}
+@keyframes putar{to{rotate:360deg}}
+.mini{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:40px;margin-bottom:5px}
+.mini i{width:18px;height:26px;border-radius:4px 4px 0 0;background:#c3cfe8;color:#1c2748;font:800 .7rem/1.6 sans-serif}
+.mini i:nth-child(2){height:38px;background:#ffd76a}
+.mini i:nth-child(3){height:19px;background:#e59a5f}
+@media(prefers-reduced-motion:reduce){.lbtn::before{animation:none}}
