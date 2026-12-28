@@ -32,7 +32,7 @@ const KANA_R=['a i u e o','ka ki ku ke ko','sa shi su se so','ta chi tsu te to',
 const KANA={hira:['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や-ゆ-よ','らりるれろ','わ---を','ん----'],kata:['アイウエオ','カキクケコ','サシスセソ','タチツテト','ナニヌネノ','ハヒフヘホ','マミムメモ','ヤ-ユ-ヨ','ラリルレロ','ワ---ヲ','ン----']};
 const kanaTable=k=>`<table class="kana">${KANA[k].map((row,i)=>{const r=KANA_R[i].split(' ');return`<tr>${[...row].map((c,j)=>c==='-'?'<td class="empty"></td>':`<td><b lang="ja">${c}</b><small>${r[j]}</small></td>`).join('')}</tr>`}).join('')}</table>`;
 const ITEMS=[
-{id:'frame-casino',name:'Bingkai casino',price:5000,info:'Bingkai foto profil',img:'frame-casino.png'},
+{id:'frame-casino',name:'Bingkai casino',price:5000,info:'Bingkai foto profil',img:'img/frame/frame-casino.png'},
 {id:'frame-emas',name:'Bingkai Emas',price:150,info:'Bingkai foto profil'},
 {id:'frame-sakura',name:'Bingkai Sakura',price:200,info:'Bingkai foto profil'},
 {id:'frame-aurora',name:'Bingkai Aurora',price:250,info:'Bingkai foto profil'},
@@ -121,7 +121,7 @@ const group=level?main.filter(l=>l.level===level):[];
 const babOf=l=>l.bab||Math.floor(group.indexOf(l)/3)+1;
 const babs=[...new Set(group.map(babOf))].sort((x,y)=>x-y);
 const inBab=group.filter(l=>babOf(l)===bab);
-const banner=(small,text)=>`<div class="banner ${level?'':'has-lb'}"><div class="say"><small>${small}</small><h2>${esc(text)}</h2></div>${level?'':'<img class="kit" src="kitsune-utuh.png" alt="Kitsune lili"><button class="lbtn"><span class="mini"><i>2</i><i>1</i><i>3</i></span><small>Leaderboard</small></button>'}</div>`;
+const banner=(small,text)=>`<div class="banner ${level?'':'has-lb'}"><div class="say"><small>${small}</small><h2>${esc(text)}</h2></div>${level?'':'<img class="kit" src="img/kitsune/kitsune-utuh.png" alt="Kitsune lili"><button class="lbtn"><span class="mini"><i>2</i><i>1</i><i>3</i></span><small>Leaderboard</small></button>'}</div>`;
 const row=(attr,name,info,mark)=>`<button class="row" ${attr}><span>${name}<small>${info}</small></span><b>${mark}</b></button>`;
 let body;
 if(!level)body=banner('Pilih level','Mau belajar apa?')+`<div class="path list">${['N5','N4','N3','N2','N1'].map(n=>{const g=main.filter(l=>l.level===n);return row(`data-lv="${n}"`,'JLPT '+n,g.length?g.filter(passed).length+'/'+g.length+' materi lulus':'Materi sedang disiapkan','›')}).join('')}</div>`;
