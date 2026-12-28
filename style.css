@@ -282,3 +282,6 @@ body.lesson main:has(#f:not(:empty)){padding-bottom:75vh}
 @keyframes manjat{to{translate:0 -10px}}
 @keyframes muncul{from{translate:0 14px}}
 @media(prefers-reduced-motion:reduce){.kit,#f .peek{animation:none!important}}
+
+/* Garis syal kitsune pas di garis atas lembar */
+#f .peek{bottom:calc(100% - 1px);right:40px;animation:muncul .25s ease-out}
