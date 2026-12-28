@@ -239,3 +239,20 @@ body.lesson .words button{width:auto}
 .words button:disabled{opacity:.3}
 .made{min-height:28px;font-size:1.3rem}
 .jp.long{font-size:1.8rem}
+
+/* Layar soal tanpa putih (kecuali Pelajari dulu) */
+body.lesson .card:not(.learn),body.lesson .jp{background:#35346f;color:#f6f4ff;border:1px solid #8d86d6}
+body.lesson .card .jp{border:0}
+body.lesson input,body.lesson textarea{background:#2a2758;color:#f6f4ff;border:2px solid #8d86d6}
+body.lesson .card:not(.learn) .ok{color:#8ff0bb}
+body.lesson .card:not(.learn) .no{color:#ffb4c4}
+/* Cocokkan: tap kiri lalu kanan */
+.match{display:flex;gap:12px}
+.match>div{flex:1;min-width:0}
+body.lesson .match button{width:100%;min-height:58px;margin:0 0 12px}
+body.lesson .match button.pick{border-color:#f3cf85;background:#5a4a86}
+body.lesson .match button.p0{background:#1f6f62;border-color:#8ff0bb}
+body.lesson .match button.p1{background:#86562a;border-color:#ffc27a}
+body.lesson .match button.p2{background:#84356a;border-color:#ff9fd6}
+body.lesson .match button.p3{background:#2b5d96;border-color:#8fd0ff}
+body.lesson .match button.p4{background:#6b3f9e;border-color:#cfa6ff}
