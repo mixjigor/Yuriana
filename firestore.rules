@@ -10,7 +10,12 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.token.email_verified == true;
       allow write: if request.auth != null && request.auth.uid == uid
         && request.auth.token.email_verified == true
-        && request.resource.data.keys().hasOnly(['name','xp','photo','equip','title'])
+        && request.resource.data.keys().hasOnly(['name','xp','photo','equip','title','coins','streak','lastDay','done','acc'])
+        && request.resource.data.get('coins',0) == me().get('coins',0)
+        && request.resource.data.get('streak',0) == me().get('streak',0)
+        && request.resource.data.get('lastDay','') == me().get('lastDay','')
+        && request.resource.data.get('done',0) is int
+        && request.resource.data.get('acc',-1) is int
         && request.resource.data.name == me().name
         && request.resource.data.xp == me().xp
         && request.resource.data.photo == me().get('photo','')
