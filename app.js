@@ -33,6 +33,7 @@ const KANA={hira:['あいうえお','かきくけこ','さしすせそ','たち�
 const kanaTable=k=>`<table class="kana">${KANA[k].map((row,i)=>{const r=KANA_R[i].split(' ');return`<tr>${[...row].map((c,j)=>c==='-'?'<td class="empty"></td>':`<td><b lang="ja">${c}</b><small>${r[j]}</small></td>`).join('')}</tr>`}).join('')}</table>`;
 const ITEMS=[
 {id:'frame-casino',name:'Bingkai casino',price:5000,info:'Bingkai foto profil',img:'img/frame/frame-casino.png'},
+{id:'frame-naga',name:'Bingkai Naga',price:8000,info:'Bingkai foto profil',img:'img/frame/frame-naga.png'},
 {id:'frame-emas',name:'Bingkai Emas',price:150,info:'Bingkai foto profil'},
 {id:'frame-sakura',name:'Bingkai Sakura',price:200,info:'Bingkai foto profil'},
 {id:'frame-aurora',name:'Bingkai Aurora',price:250,info:'Bingkai foto profil'},
@@ -108,7 +109,7 @@ await userRef().update({photo:c.toDataURL('image/jpeg',.8)});home();
 function render(me){
 adminOn=isDev;
 const passed=l=>(me.best[l.id]||0)/l.items.length>=.8;
-const locked=l=>{const g=LESSONS.filter(x=>x.level===l.level);return !passed(l)&&g.slice(0,g.indexOf(l)).some(x=>!passed(x))};
+const locked=l=>{if(isDev)return false;const g=LESSONS.filter(x=>x.level===l.level);return !passed(l)&&g.slice(0,g.indexOf(l)).some(x=>!passed(x))};
 const main=LESSONS.filter(l=>l.level!=='Kerja'),job=LESSONS.filter(l=>l.level==='Kerja');
 const done=LESSONS.filter(passed).length,next=LESSONS.find(l=>!passed(l)&&!locked(l))||LESSONS[0];
 const streak=me.lastDay>=day(1)?me.streak:0;
