@@ -11,7 +11,7 @@ const alert=m=>{const n=document.createElement('div');n.className='toast';n.text
 const PRICE=100;
 // [nama, level minimal, simbol, warna gelap, warna terang]
 const TIERS=[['Stone',1,'●','#4a4a52','#8d8d99'],['Bronze',50,'▰','#7a4326','#d98a55'],['Silver',150,'▰','#526079','#b9c6dc'],['Gold',250,'▰','#8a6a12','#f0c95a'],['Emerald',350,'⬢','#17704a','#55d49a'],['Diamond',450,'◆','#1d5f86','#7fd0e8'],['Master',550,'◉','#47550f','#a9c441'],['Mythic',650,'✦','#4a2590','#a77bff'],['Ascendant',750,'▲','#8a1430','#ee5a78'],['Celestial',850,'☼','#2b5590','#e0a93a'],['Eternal',1000,'⧗','#1f2a5e','#c9a45a'],['Divine',1200,'⬙','#0f5a66','#4fd8e8'],['Transcendent',1400,'❖','#7a1f86','#f08ad0'],['Cosmic',1700,'✺','#1a1a60','#8a7bff'],['Infinity',2000,'∞','#3a2a08','#ffd76a']];
-const need=L=>Math.min(30+5*Math.floor((L-1)/10),50);
+const need=L=>Math.min(30+5*Math.floor((L-1)/10),350);
 const xpFor=L=>{let t=0;for(let k=1;k<L;k++)t+=need(k);return t};
 const lvl=xp=>{let L=1;while(xp>=need(L)){xp-=need(L);L++}return L};
 const tierOf=L=>TIERS.reduce((n,t,i)=>L>=t[1]?i:n,0);
@@ -252,10 +252,10 @@ async function save(l,score,log){
 view('<p>Menyimpan…</p>');
 try{
 const gain=await db.runTransaction(async t=>{
-const ref=userRef(),me=(await t.get(ref)).data(),old=me.best[l.id]||0,g=Math.max(score-old,0)*10,today=day(0);
-t.update(ref,{coins:(me.coins||0)+g/2,xp:me.xp+g,streak:me.lastDay===today?me.streak:me.lastDay===day(1)?me.streak+1:1,lastDay:today,['best.'+l.id]:Math.max(old,score),history:[{lesson:l.id,correct:score,total:l.items.length,at:Date.now()},...me.history].slice(0,20)});
+const ref=userRef(),me=(await t.get(ref)).data(),old=me.best[l.id]||0,g=Math.max(score-old,0)*5,today=day(0);
+t.update(ref,{coins:(me.coins||0)+g,xp:me.xp+g,streak:me.lastDay===today?me.streak:me.lastDay===day(1)?me.streak+1:1,lastDay:today,['best.'+l.id]:Math.max(old,score),history:[{lesson:l.id,correct:score,total:l.items.length,at:Date.now()},...me.history].slice(0,20)});
 return g});
-view(`<h2>Skor ${score}/${l.items.length}</h2><p>+${gain} XP, +${gain/2} Yuri Koin</p><h2>Rangkuman</h2>${log.map((r,n)=>`<div class="card"><b class="${r.ok?'ok':'no'}">${n+1}. ${r.ok?'Benar':'Salah'}</b><br><b>${r.q}</b><br>${r.ask}<br>Jawabanmu: ${esc(r.yours)}${r.ok?'':'<br>Yang benar: '+esc(r.right)}<br><i>${r.why}</i></div>`).join('')}<button id="r">Selesai</button>`);on('#r',home);
+view(`<h2>Skor ${score}/${l.items.length}</h2><p>+${gain} XP, +${gain} Yuri Koin</p><h2>Rangkuman</h2>${log.map((r,n)=>`<div class="card"><b class="${r.ok?'ok':'no'}">${n+1}. ${r.ok?'Benar':'Salah'}</b><br><b>${r.q}</b><br>${r.ask}<br>Jawabanmu: ${esc(r.yours)}${r.ok?'':'<br>Yang benar: '+esc(r.right)}<br><i>${r.why}</i></div>`).join('')}<button id="r">Selesai</button>`);on('#r',home);
 }catch(e){view(`<p class="no">Gagal menyimpan: ${esc(e.message)}</p><button id="r">Coba lagi</button>`);on('#r',()=>save(l,score,log))}
 }
 fa.onAuthStateChanged(u=>{if(!u)auth();else if(!signingUp)u.emailVerified?home():verify()});
