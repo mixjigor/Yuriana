@@ -257,11 +257,15 @@ else app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(b.dataset.
 async function save(l,score,log){
 view('<p>Menyimpan…</p>');
 try{
+let naik=null;
 const gain=await db.runTransaction(async t=>{
 const ref=userRef(),me=(await t.get(ref)).data(),old=me.best[l.id]||0,g=Math.max(score-old,0)*5,today=day(0);
-t.update(ref,{coins:(me.coins||0)+g,xp:me.xp+g,streak:me.lastDay===today?me.streak:me.lastDay===day(1)?me.streak+1:1,lastDay:today,['best.'+l.id]:Math.max(old,score),history:[{lesson:l.id,correct:score,total:l.items.length,at:Date.now()},...me.history].slice(0,20)});
+const baru=me.lastDay===today?me.streak:me.lastDay===day(1)?me.streak+1:1;
+naik=me.lastDay===today?null:{lama:me.lastDay===day(1)?me.streak:0,baru};
+t.update(ref,{coins:(me.coins||0)+g,xp:me.xp+g,streak:baru,lastDay:today,['best.'+l.id]:Math.max(old,score),history:[{lesson:l.id,correct:score,total:l.items.length,at:Date.now()},...me.history].slice(0,20)});
 return g});
 view(`<h2>Skor ${score}/${l.items.length}</h2><p>+${gain} XP, +${gain} Yuri Koin</p><h2>Rangkuman</h2>${log.map((r,n)=>`<div class="card"><b class="${r.ok?'ok':'no'}">${n+1}. ${r.ok?'Benar':'Salah'}</b><br><b>${r.q}</b><br>${r.ask}<br>Jawabanmu: ${esc(r.yours)}${r.ok?'':'<br>Yang benar: '+esc(r.right)}<br><i>${r.why}</i></div>`).join('')}<button id="r">Selesai</button>`);on('#r',home);
+if(naik)window.showStreak?.(naik.lama,naik.baru,()=>scrollTo(0,0));
 }catch(e){view(`<p class="no">Gagal menyimpan: ${esc(e.message)}</p><button id="r">Coba lagi</button>`);on('#r',()=>save(l,score,log))}
 }
 fa.onAuthStateChanged(u=>{if(!u)auth();else if(!signingUp)u.emailVerified?home():verify()});
