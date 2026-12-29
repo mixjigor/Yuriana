@@ -71,3 +71,4 @@ setTimeout(()=>{if(!el.isConnected)return;el.classList.add('nyala');suara();navi
 el.querySelector('button').onclick=()=>{el.remove();lanjut()};
 };
 })();
+if(location.hash==='#tes')setTimeout(()=>showStreak(4,5,()=>{}),2500);
