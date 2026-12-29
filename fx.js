@@ -17,17 +17,18 @@ const box=document.createElement('div');
 box.style.cssText='position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:999';
 document.body.append(box);
 for(let n=0;n<80;n++){
-const p=document.createElement('i'),w=warna[n%warna.length],star=n%4==0;
-p.style.cssText=`position:absolute;bottom:0;left:${n%2?25:75}%;font-style:normal;`+`background:${w};`+(star?'width:18px;height:18px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)':'width:8px;height:13px');
+const p=document.createElement('i'),w=warna[n%warna.length],star=n%4==0,kiri=n%2==0;
+p.style.cssText=`position:absolute;top:65%;${kiri?'left':'right'}:-20px;background:${w};`+(star?'width:18px;height:18px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)':'width:8px;height:13px');
 box.append(p);
-const x=(Math.random()-.5)*innerWidth*.8,y=-innerHeight*(.15+Math.random()*.33),r=Math.random()*720-360;
+// ke tengah, naik (puncaknya tidak lewat setengah layar), lalu jatuh
+const x=(kiri?1:-1)*innerWidth*(.1+Math.random()*.55),naik=-innerHeight*Math.random()*.15,turun=innerHeight*.45,r=Math.random()*720-360;
 p.animate([
-{transform:'translate(0,0)',opacity:1},
-{transform:`translate(${x*.8}px,${y}px) rotate(${r}deg)`,opacity:1,offset:.45},
-{transform:`translate(${x}px,${y*.4}px) rotate(${r*2}deg)`,opacity:0}
-],{duration:1200+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'});
+{transform:'translate(0,0)',opacity:1,easing:'cubic-bezier(.2,.7,.4,1)'},
+{transform:`translate(${x*.75}px,${naik}px) rotate(${r}deg)`,opacity:1,offset:.3,easing:'cubic-bezier(.45,0,.8,.6)'},
+{transform:`translate(${x}px,${turun}px) rotate(${r*3}deg)`,opacity:1}
+],{duration:2600+Math.random()*1200,fill:'forwards'});
 }
-setTimeout(()=>box.remove(),1900);
+setTimeout(()=>box.remove(),3900);
 };
 window.sfx=ok=>{
 if(ok)pesta();
