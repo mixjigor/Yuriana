@@ -113,6 +113,11 @@ service cloud.firestore {
         return (n.best.diff(resource.data.best).affectedKeys().size() == 0 && n.xp == resource.data.xp)
           || (n.history.size() > 0 && lessonOk(n.history[0].lesson));
       }
+      // emoji hanya boleh untuk admin
+      function namaOk() {
+        return !request.resource.data.name.matches('(?s).*[\\p{So}\\x{1F3FB}-\\x{1F3FF}\\x{FE0F}\\x{200D}\\x{20E3}].*')
+          || exists(/databases/$(database)/documents/admins/$(uid));
+      }
       function changeOk() {
         let n = request.resource.data;
         let o = resource.data;
@@ -133,8 +138,9 @@ service cloud.firestore {
       allow create: if mine() && valid() && request.resource.data.xp == 0
         && request.resource.data.get('coins',0) == 0 && request.resource.data.get('cards',0) == 0
         && request.resource.data.get('items',[]).size() == 0
-        && request.resource.data.best.size() == 0;
-      allow update: if mine() && valid() && changeOk() && titleOk();
+        && request.resource.data.best.size() == 0 && namaOk();
+      allow update: if mine() && valid() && changeOk() && titleOk()
+        && (request.resource.data.name == resource.data.name || namaOk());
     }
   }
 }
