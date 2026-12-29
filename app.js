@@ -69,8 +69,8 @@ if(tab==='top')render(me);
 function boardPage(){
 const list=Array.isArray(board)?board:[],uid=fa.currentUser.uid;
 const gelar=p=>{const t=TITLES.find(x=>x[0]===p.title);return gelarTag(t&&lvl(p.xp)>=t[2]?t[0]:'member')};
-const spot=i=>{const p=list[i];return`<div class="spot s${i+1}">${p?`<div class="who"><i class="crown">👑</i>${i?avatar(p,'ava'):`<div class="throne">${avatar(p,'ava')}</div>`}<strong>${esc(p.name)}</strong>${gelar(p)}<em>Lv ${lvl(p.xp)}</em></div>`:'<div class="who">Kosong</div>'}<div class="step">${i+1}</div></div>`};
-const row=(p,n,c)=>`<div class="rank ${c}"><b>${n}</b>${avatar(p,'ava')}<span><strong>${esc(p.name)}</strong>${gelar(p)}</span><em>Lv ${lvl(p.xp)}</em></div>`;
+const spot=i=>{const p=list[i];return`<div class="spot s${i+1}">${p?`<div class="who" data-uid="${esc(p.id)}"><i class="crown">👑</i>${i?avatar(p,'ava'):`<div class="throne">${avatar(p,'ava')}</div>`}<strong>${esc(p.name)}</strong>${gelar(p)}<em>Lv ${lvl(p.xp)}</em></div>`:'<div class="who">Kosong</div>'}<div class="step">${i+1}</div></div>`};
+const row=(p,n,c)=>`<div class="rank ${c}" data-uid="${esc(p.id)}"><b>${n}</b>${avatar(p,'ava')}<span><strong>${esc(p.name)}</strong>${gelar(p)}</span><em>Lv ${lvl(p.xp)}</em></div>`;
 const me=list.findIndex(p=>p.id===uid);
 return`<div class="lb"><div class="beams"><i></i><i></i><i></i></div><button class="back" data-tab="home">‹ Kembali</button><h1>Leaderboard</h1>${board===null?'<p>Memuat…</p>':typeof board==='string'?`<p>Gagal memuat: ${esc(board)}</p>`:`<div class="podium">${spot(1)}${spot(0)}${spot(2)}</div>${list.slice(3).map((p,i)=>row(p,i+4,p.id===uid?'you':'')).join('')}${me>=3?row(list[me],'#'+(me+1),'mine'):''}`}</div>`;
 }
@@ -130,7 +130,7 @@ else if(!bab)body=`<button class="alt back" data-lv="">‹ Semua level</button>`
 else body=`<button class="alt back" data-bab="">‹ Daftar bab</button>`+banner('JLPT '+level+' · Bab '+bab,(inBab.find(l=>!passed(l))||{title:'Bab selesai!'}).title)+`<div class="path">${inBab.map((l,i)=>`<button class="node c${i%4} ${passed(l)?'done':''} ${l===cur?'now':''} ${locked(l)?'locked':''}" style="--x:${[0,70,0,-70][i%4]}px" data-id="${l.id}">${l===cur?'<em>Mulai</em>':''}<span>${esc(((l.title+' '+(l.learn||[]).join(' ')).match(/[\u3041-\u30ff\u4e00-\u9fff]/)||['★'])[0])}</span><small>${passed(l)?'✓ ':''}${esc(l.title)}</small></button>`).join('')}</div>`;
 const L=lvl(me.xp),have=me.xp-xpFor(L),max=xpFor(L+1)-xpFor(L);
 const top=level?'':`<div class="hud"><button class="pp" data-tab="me">${avatar(me,'ava')}<span><b class="nick">${esc(me.name)}</b><span class="tags">${badge(me)}${lvBadge(me.xp)}</span></span></button><div class="exp"><small>EXP</small><progress max="${max}" value="${have}"></progress><small>${have} / ${max}</small></div></div>
-<div class="quick"><div><b>🔥 ${streak}</b><small>streak</small></div><div><b>🪙 ${me.coins||0}</b><small>koin</small></div><button data-tab="job">💼 Kerja</button></div>`;
+<div class="quick"><div><b>🔥 ${streak}</b><small>streak</small></div><div><b>🪙 ${me.coins||0}</b><small>koin</small></div><button data-tab="job">💼 Kerja</button><button class="fbtn">👥 Teman</button></div>`;
 return`<div class="map ${level?'full':''}">${top}
 ${body}</div>`},
 top:boardPage,
