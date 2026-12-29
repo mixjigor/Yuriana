@@ -353,3 +353,7 @@ body:has(.paper) #sky,body:has(.paper) .beams{display:none}
 .paper .merah{color:#d32f2f}
 .paper .contoh{margin-left:12px}
 body.lesson .paper p.contoh{margin-top:-32px}
+.paper .daftar{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-bottom:32px;align-items:start}
+.paper .daftar b{grid-column:1/-1}
+.paper .daftar span{overflow-wrap:anywhere}
+.paper .daftar:last-child{margin-bottom:0}
