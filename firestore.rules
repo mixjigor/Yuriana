@@ -43,13 +43,22 @@ service cloud.firestore {
       // Setiap menambah materi di data.js, tambahkan juga id dan jumlah soalnya di sini.
       function lessonOk(k) {
         let max = {
-  'n5-bunpou-wa-mo':20,'n5-bunpou-no-ka':20,
-  'n5-bunpou-wo-ni':20,'n5-bunpou-de-e':20,
-  'n5-bunpou-ga-yori':20,'n5-bunpou-to-ya':20,
-  'n5-bunpou-kara-made':20,'n5-bunpou-ne-yo':20,
-  'n5-bunpou-kore-sore':20,'n5-bunpou-kono-sono':20,
-  'n5-bunpou-koko-soko':20,'n5-bunpou-angka':20,
-  'n5-bunpou-ikura':20
+  // N5 Bab 1
+  'n5-bunpou-wa-mo':20,
+  'n5-bunpou-no-ka':20,
+  'n5-bunpou-wo-ni':20,
+  'n5-bunpou-de-e':20,
+  'n5-bunpou-ga-yori':20,
+  'n5-bunpou-to-ya':20,
+  'n5-bunpou-kara-made':20,
+  'n5-bunpou-ne-yo':20,
+  'n5-ujian-1':20,
+  // N5 Bab 2
+  'n5-bunpou-kore-sore':20,
+  'n5-bunpou-kono-sono':20,
+  'n5-bunpou-koko-soko':20,
+  'n5-bunpou-angka':20,
+  'n5-bunpou-ikura':20,
 };
         let n = request.resource.data;
         let old = resource.data.best.get(k, 0);
