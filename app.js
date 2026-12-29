@@ -197,7 +197,7 @@ const items=l.pool?l.pool():[...l.items];
 for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
 const go=()=>quiz({...l,items},0,0);
 if(!l.learn||!l.learn.length)return go();
-view(`<h1>Pelajari dulu</h1><h2>${esc(l.title)}</h2>${l.learn.map(t=>`<div class="card learn">${esc(t)}</div>`).join('')}<button id="go">Mulai ${items.length} soal</button><button class="alt" id="x">✕ Keluar latihan</button>`);
+view(`<h1>Pelajari dulu</h1><h2>${esc(l.title)}</h2><div class="paper">${l.learn.map(t=>`<p>${esc(t)}</p>`).join('')}</div><button id="go">Mulai ${items.length} soal</button><button class="alt" id="x">✕ Keluar latihan</button>`);
 on('#go',go);on('#x',home);
 }
 // cocokkan, esai, susun kalimat, benar/salah
