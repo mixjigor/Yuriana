@@ -357,3 +357,4 @@ body.lesson .paper p.contoh{margin-top:-32px}
 .paper .daftar b{grid-column:1/-1}
 .paper .daftar span{overflow-wrap:anywhere}
 .paper .daftar:last-child{margin-bottom:0}
+.quick i{display:inline-block;font-style:normal}.quick .mati i{filter:grayscale(1);opacity:.5}
