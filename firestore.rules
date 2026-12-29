@@ -17,6 +17,37 @@ service cloud.firestore {
         && request.resource.data.equip == me().get('equip','')
         && request.resource.data.title == me().get('title','');
     }
+    match /friends/{pair} {
+      function ok() { return request.auth != null && request.auth.token.email_verified == true; }
+      function member() { return ok() && request.auth.uid in resource.data.users; }
+      allow get: if ok() && (resource == null ? request.auth.uid in pair.split('_') : request.auth.uid in resource.data.users);
+      allow list: if member();
+      allow create: if ok() && request.resource.data.keys().hasOnly(['users','from','status'])
+        && request.resource.data.users.size() == 2
+        && request.resource.data.users[0] < request.resource.data.users[1]
+        && pair == request.resource.data.users[0] + '_' + request.resource.data.users[1]
+        && request.auth.uid in request.resource.data.users
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if member() && (
+        (resource.data.status == 'pending' && resource.data.from != request.auth.uid
+          && request.resource.data.status == 'ok'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+        || (resource.data.status == 'ok'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wall'])
+          && request.resource.data.wall is string && request.resource.data.wall.size() < 150000));
+      allow delete: if member();
+      match /messages/{msg} {
+        function friend() { let f = get(/databases/$(database)/documents/friends/$(pair)).data;
+          return ok() && request.auth.uid in f.users && f.status == 'ok'; }
+        allow read: if friend();
+        allow create: if friend() && request.resource.data.keys().hasOnly(['from','text','at'])
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.resource.data.at == request.time;
+      }
+    }
     match /users/{uid} {
       function mine() { return request.auth != null && request.auth.uid == uid
         && request.auth.token.email_verified == true; }
@@ -58,7 +89,7 @@ service cloud.firestore {
   'n5-bunpou-kono-sono':20,
   'n5-bunpou-koko-soko':20,
   'n5-bunpou-angka':20,
-  'n5-bunpou-ikura':20,
+  'n5-bunpou-ikura':20
 };
         let n = request.resource.data;
         let old = resource.data.best.get(k, 0);
@@ -82,7 +113,7 @@ service cloud.firestore {
         let add = ni.removeAll(oi);
         return bestOk() && ((n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
               && ni.hasAll(oi) && add.size() == 1
-              && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-casino':5000,'frame-naga':8000}[add[0]])
+              && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':8000,'frame-casino':5000}[add[0]])
           || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 200 && (dc == 0 || dc * 2 == dx))
           || (n.name == o.name && dx == 0 && dc == -100 && dk == 1)
           || (n.name != o.name && dx == 0 && dc == 0 && dk == -1))));
