@@ -34,16 +34,19 @@ css.textContent=`
 @media(prefers-reduced-motion:reduce){.sk,.sk *,.sk *::after{animation:none!important;transition:none!important}}`;
 document.head.append(css);
 
+// audio dibuka saat layar diketuk, supaya tidak diblokir browser
+let ac;
+const buka=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+document.addEventListener('click',buka,true);
 function suara(){
 try{
-const ac=new(window.AudioContext||window.webkitAudioContext)();
+buka();
 [392,523,659,784,1047].forEach((f,n)=>{
 const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+n*.08;
 o.type='triangle';o.frequency.value=f;
 g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);
 o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4);
 });
-setTimeout(()=>ac.close(),1200);
 }catch(e){}
 }
 
@@ -71,4 +74,6 @@ setTimeout(()=>{if(!el.isConnected)return;el.classList.add('nyala');suara();navi
 el.querySelector('button').onclick=()=>{el.remove();lanjut()};
 };
 })();
-if(location.hash==='#tes')setTimeout(()=>showStreak(4,5,()=>{}),2500);
+
+// TES: buka web dengan #tes lalu ketuk layar sekali. Hapus baris ini setelah selesai tes.
+if(location.hash==='#tes')document.addEventListener('click',()=>showStreak(4,5,()=>{}),{once:true});
