@@ -332,6 +332,13 @@ body.lesson{overflow-x:hidden}
 #soc.chat>.msg{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:#ffffff0d center/cover}
 .chat .msg p{align-self:flex-start;max-width:80%;margin:0;padding:9px 13px;border-radius:16px;background:#35346f;overflow-wrap:anywhere;white-space:pre-wrap}
 .chat .msg p.mine{align-self:flex-end;background:#6650c8}
-.quick{flex-wrap:wrap}
-.quick>*{flex:1 1 40%}
+.quick{flex-wrap:nowrap}
+.quick>*{flex:1 1 0}
 [data-uid]{cursor:pointer}
+
+.hud{position:relative}
+.hud .pp{width:calc(100% - 52px)}
+.hud .cog{position:absolute;top:10px;right:10px;width:42px;height:42px;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:#29244f;box-shadow:0 2px 8px #0006}
+.hud .drop{position:absolute;top:58px;right:10px;z-index:5;padding:6px;border-radius:16px;background:#fff;box-shadow:0 6px 18px #0008}
+.hud .drop[hidden]{display:none}
+.hud .drop button{width:auto;margin:0;padding:10px 18px;border:0;background:none;color:#29244f;font-weight:700;box-shadow:none;white-space:nowrap}
