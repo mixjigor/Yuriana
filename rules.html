@@ -20,7 +20,7 @@ const id=`${lv}-${kat}-${m.id}`;
 if(!/^[a-z0-9-]+$/i.test(id)||m.id===undefined){warn.push(path+': id "'+m.id+'" hanya boleh huruf, angka, dan -');continue}
 if(seen.has(id)){warn.push(path+': id "'+m.id+'" dobel');continue}
 seen.add(id);
-if(m.soal.length>20)warn.push(id+': lebih dari 20 soal, naikkan juga batas dx <= 200 di rules');
+if(m.soal.length>20)warn.push(id+': lebih dari 20 soal, naikkan juga batas dx <= 100 di rules');
 list.push(`  '${id}':${m.soal.length}`);
 const u=`${lv}-ujian-${m.bab}`;babs[u]=(babs[u]||0)+m.soal.length;
 }
