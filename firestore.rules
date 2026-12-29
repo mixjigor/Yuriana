@@ -73,7 +73,7 @@ service cloud.firestore {
         return t == resource.data.get('title','') || t in ['','member']
           || (t == 'admin' && exists(/databases/$(database)/documents/admins/$(uid)))
           || (t in ['t100','t500','t1000','t1500','t2000']
-              && request.resource.data.xp >= {'t100':4450,'t500':24450,'t1000':49450,'t1500':74450,'t2000':99450}[t]);
+              && request.resource.data.xp >= {'t100':5175,'t500':75975,'t1000':245650,'t1500':420650,'t2000':595650}[t]);
       }
       // XP hanya boleh naik lewat skor terbaik SATU materi yang benar-benar ada.
       // Setiap menambah materi di data.js, tambahkan juga id dan jumlah soalnya di sini.
@@ -100,7 +100,7 @@ service cloud.firestore {
         let old = resource.data.best.get(k, 0);
         return n.best.diff(resource.data.best).affectedKeys().hasOnly([k])
           && k in max && n.best[k] is int && n.best[k] >= old && n.best[k] <= max[k]
-          && n.xp - resource.data.xp == (n.best[k] - old) * 10;
+          && n.xp - resource.data.xp == (n.best[k] - old) * 5;
       }
       function bestOk() {
         let n = request.resource.data;
@@ -119,7 +119,7 @@ service cloud.firestore {
         return bestOk() && ((n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
               && ni.hasAll(oi) && add.size() == 1
               && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':8000,'frame-casino':5000}[add[0]])
-          || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 200 && (dc == 0 || dc * 2 == dx))
+          || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (dc == 0 || dc == dx))
           || (n.name == o.name && dx == 0 && dc == -100 && dk == 1)
           || (n.name != o.name && dx == 0 && dc == 0 && dk == -1))));
       }
