@@ -21,7 +21,7 @@ const r=await fetch(f.path,{cache:'no-cache'});
 if(r.status===404)return[];
 if(!r.ok)throw new Error('gagal dibuka');
 return(await r.json()).map(m=>({id:`${f.lv}-${f.kat}-${m.id}`,level:f.lv.toUpperCase(),bab:m.bab,title:m.judul,
-learn:m.belajar||[],items:m.soal.map(pendek).map(s=>[s.jp||(s.pasangan?s.pasangan[0][0]:s.kata?s.kata[0]:''),s.romaji||'',s.arti||'',s.penjelasan||'',s.tanya||'',s.pilihan,s.tipe==='pg'?'':s.tipe,s])}));
+learn:m.belajar||[],kosakata:m.kosakata||[],items:m.soal.map(pendek).map(s=>[s.jp||(s.pasangan?s.pasangan[0][0]:s.kata?s.kata[0]:''),s.romaji||'',s.arti||'',s.penjelasan||'',s.tanya||'',s.pilihan,s.tipe==='pg'?'':s.tipe,s])}));
 }catch(e){errors.push(f.path+': '+e.message);return[]}
 }));
 // tambahkan planet ujian di akhir tiap bab (soal acak dari semua planet bab itu)
