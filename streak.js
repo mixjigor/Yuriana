@@ -74,6 +74,3 @@ setTimeout(()=>{if(!el.isConnected)return;el.classList.add('nyala');suara();navi
 el.querySelector('button').onclick=()=>{el.remove();lanjut()};
 };
 })();
-
-// TES: buka web dengan #tes lalu ketuk layar sekali. Hapus baris ini setelah selesai tes.
-if(location.hash==='#tes')document.addEventListener('click',()=>showStreak(4,5,()=>{}),{once:true});
