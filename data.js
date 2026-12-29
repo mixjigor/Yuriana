@@ -1,6 +1,8 @@
 // Materi ada di folder data/<level>/<kategori>.json (contoh: data/CONTOH.json).
 // Pilihan PERTAMA adalah jawaban yang benar.
 window.LESSONS=[];
+// Bab yang materinya SUDAH LENGKAP (baru dikasih ujian). Kalau Bab 2 sudah selesai, ubah jadi N5:[1,2]
+const SELESAI={N5:[1]};
 // ubah tulisan pendek di JSON jadi format lengkap (format panjang tetap bisa)
 const pendek=s=>{
 if(Array.isArray(s)){const[jp,...pilihan]=s;return{jp,pilihan,tanya:`Apa arti ${jp}?`,penjelasan:`${jp} = ${pilihan[0]}`}}
@@ -33,7 +35,8 @@ const group=list.filter(m=>m.bab===bab);
 const pool=()=>{const q=group.map(m=>mix(m.items)),out=[];
 while(out.length<20&&q.some(a=>a.length))for(const a of mix(q))if(a.length&&out.length<20)out.push(a.pop());
 return mix(out)};
-window.LESSONS.push(...group,{id:`${level.toLowerCase()}-ujian-${bab}`,level,bab,title:`Ujian Bab ${bab}`,learn:[],items:pool(),pool});
+window.LESSONS.push(...group);
+if((SELESAI[level]||[]).includes(bab))window.LESSONS.push({id:`${level.toLowerCase()}-ujian-${bab}`,level,bab,title:`Ujian Bab ${bab}`,learn:[],items:pool(),pool});
 }}
 if(errors.length)alert('Ada file materi yang salah:\n'+errors.join('\n'));
 for(const src of ['app.js','fx.js']){const s=document.createElement('script');s.src=src;s.async=false;document.body.append(s)}
