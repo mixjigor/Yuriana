@@ -306,3 +306,32 @@ body.lesson main:has(#f:not(:empty)){padding-bottom:75vh}
 .map .banner>.kit{transform-origin:50% 100%;animation:kenyal 1.6s ease-in-out infinite}
 @keyframes kenyal{0%,100%{scale:1.06 .93}50%{scale:.96 1.04}}
 @media(prefers-reduced-motion:reduce){.map .banner>.kit{animation:none}}
+
+/* Animasi pindah soal: isi halaman masuk dari kanan */
+body.lesson main>:not(#f){animation:masuk .32s ease-out backwards}
+@keyframes masuk{from{opacity:0;translate:44px 0}}
+body.lesson{overflow-x:hidden}
+@media(prefers-reduced-motion:reduce){body.lesson main>:not(#f){animation:none}}
+
+/* Teman, chat, profil */
+#soc{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;gap:10px;max-width:480px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));overflow-y:auto;background:linear-gradient(#1c1e52,#0d102c);color:#f6f4ff}
+#soc[hidden]{display:none}
+#soc>*{flex:none}
+#soc button{width:auto;margin:0;padding:10px 14px;border:0;border-radius:14px;background:#f3cf85;color:#29244f;font-weight:700;box-shadow:none}
+#soc header,.find,.send,.frow{display:flex;align-items:center;gap:10px}
+#soc header b{flex:1;display:flex;justify-content:space-between;align-items:center;font-size:1.15rem}
+#soc input{flex:1;min-width:0;margin:0;padding:11px;border-radius:14px;border:1px solid #8d86d6;background:#2a2758;color:#fff}
+.frow{margin-bottom:10px;padding:8px;border-radius:16px;background:#ffffff14}
+#soc .fp{display:flex;align-items:center;gap:12px;background:none;color:#fff;text-align:left;padding:4px}
+#soc .frow .fp{flex:1;min-width:0}
+.fp span small{display:block;font-weight:400}
+.frow .ava{width:44px;height:44px}
+.prof{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.prof .ava{width:120px;height:120px;font-size:3rem}
+#soc.chat{overflow:hidden}
+#soc.chat>.msg{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:#ffffff0d center/cover}
+.chat .msg p{align-self:flex-start;max-width:80%;margin:0;padding:9px 13px;border-radius:16px;background:#35346f;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat .msg p.mine{align-self:flex-end;background:#6650c8}
+.quick{flex-wrap:wrap}
+.quick>*{flex:1 1 40%}
+[data-uid]{cursor:pointer}
