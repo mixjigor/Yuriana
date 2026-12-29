@@ -2,14 +2,10 @@
 let ac;
 document.addEventListener('click',()=>{
 ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
-// woodblock: "tok" kayu pendek
-const t=ac.currentTime;
-[[820,.3,.07],[1210,.12,.04]].forEach(([f,vol,lama])=>{
-const o=ac.createOscillator(),g=ac.createGain();
-o.frequency.setValueAtTime(f*1.15,t);o.frequency.exponentialRampToValueAtTime(f,t+.012);
-g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+lama);
-o.connect(g).connect(ac.destination);o.start(t);o.stop(t+lama);
-});
+const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(1500,t+.08);
+g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);
+o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15);
 });
 // suara benar (naik) dan salah (turun)
 ['senang','sedih'].forEach(p=>new Image().src=`img/kitsune/kitsune-${p}.png`);
