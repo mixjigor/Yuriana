@@ -22,7 +22,19 @@ return(await r.json()).map(m=>({id:`${f.lv}-${f.kat}-${m.id}`,level:f.lv.toUpper
 learn:m.belajar||[],items:m.soal.map(pendek).map(s=>[s.jp||(s.pasangan?s.pasangan[0][0]:s.kata?s.kata[0]:''),s.romaji||'',s.arti||'',s.penjelasan||'',s.tanya||'',s.pilihan,s.tipe==='pg'?'':s.tipe,s])}));
 }catch(e){errors.push(f.path+': '+e.message);return[]}
 }));
-window.LESSONS.push(...loaded.flat());
+// tambahkan planet ujian di akhir tiap bab (soal acak dari semua planet bab itu)
+const mix=a=>[...a].sort(()=>Math.random()-.5);
+const all=loaded.flat();
+for(const level of ['N5','N4','N3','N2','N1']){
+const list=all.filter(m=>m.level===level);
+for(const bab of [...new Set(list.map(m=>m.bab))].sort((a,b)=>a-b)){
+const group=list.filter(m=>m.bab===bab);
+// ambil bergiliran dari tiap planet supaya semua materi kebagian
+const pool=()=>{const q=group.map(m=>mix(m.items)),out=[];
+while(out.length<20&&q.some(a=>a.length))for(const a of mix(q))if(a.length&&out.length<20)out.push(a.pop());
+return mix(out)};
+window.LESSONS.push(...group,{id:`${level.toLowerCase()}-ujian-${bab}`,level,bab,title:`Ujian Bab ${bab}`,learn:[],items:pool(),pool});
+}}
 if(errors.length)alert('Ada file materi yang salah:\n'+errors.join('\n'));
 for(const src of ['app.js','fx.js']){const s=document.createElement('script');s.src=src;s.async=false;document.body.append(s)}
 })();
