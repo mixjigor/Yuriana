@@ -31,6 +31,8 @@ let bag='inv',kana='hira';
 const KANA_R=['a i u e o','ka ki ku ke ko','sa shi su se so','ta chi tsu te to','na ni nu ne no','ha hi fu he ho','ma mi mu me mo','ya - yu - yo','ra ri ru re ro','wa - - - wo','n - - - -'];
 const KANA={hira:['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や-ゆ-よ','らりるれろ','わ---を','ん----'],kata:['アイウエオ','カキクケコ','サシスセソ','タチツテト','ナニヌネノ','ハヒフヘホ','マミムメモ','ヤ-ユ-ヨ','ラリルレロ','ワ---ヲ','ン----']};
 const kanaTable=k=>`<table class="kana">${KANA[k].map((row,i)=>{const r=KANA_R[i].split(' ');return`<tr>${[...row].map((c,j)=>c==='-'?'<td class="empty"></td>':`<td><b lang="ja">${c}</b><small>${r[j]}</small></td>`).join('')}</tr>`}).join('')}</table>`;
+const EMOJI=/[\p{So}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu;
+const adaEmoji=s=>s.search(EMOJI)>=0;
 const ITEMS=[
 {id:'frame-yinyang',name:'Bingkai Yin Yang',price:120000,info:'Bingkai foto profil',img:'img/frame/frame-yinyang.png'},
 {id:'frame-casino',name:'Bingkai casino',price:5000,info:'Bingkai foto profil',img:'img/frame/frame-casino.png'},
@@ -52,7 +54,7 @@ const val=()=>({email:$('#em').value.trim(),password:$('#pw').value});
 const check=v=>/^\S+@\S+\.\S+$/.test(v.email)&&v.password.length>=8;
 const run=async f=>{try{await f()}catch(e){auth(e.message)}};
 on('#in',()=>{const v=val();if(!check(v))return auth('Isi email dan password minimal 8 karakter.');run(()=>fa.signInWithEmailAndPassword(v.email,v.password))});
-on('#up',()=>{const v=val(),name=$('#nm').value.trim();if(!check(v)||!name)return auth('Isi nama, email, dan password minimal 8 karakter.');run(async()=>{signingUp=true;try{await fa.createUserWithEmailAndPassword(v.email,v.password);await fa.currentUser.updateProfile({displayName:name});await fa.currentUser.sendEmailVerification()}finally{signingUp=false}verify()})});
+on('#up',()=>{const v=val(),name=$('#nm').value.trim();if(!check(v)||!name)return auth('Isi nama, email, dan password minimal 8 karakter.');if(adaEmoji(name))return auth('Nickname tidak boleh pakai emoji.');run(async()=>{signingUp=true;try{await fa.createUserWithEmailAndPassword(v.email,v.password);await fa.currentUser.updateProfile({displayName:name});await fa.currentUser.sendEmailVerification()}finally{signingUp=false}verify()})});
 on('#rs',()=>run(async()=>{await fa.sendPasswordResetEmail(val().email);auth('Jika email terdaftar, link reset sudah dikirim.')}));
 }
 let tab='home',level=null,bab=null,isDev=false,board=null,synced='';
@@ -87,7 +89,7 @@ on('#no',()=>fa.signOut());
 async function home(){
 view('<div class="dots" role="status" aria-label="Memuat"><i></i><i></i><i></i></div>');
 let me;
-try{const d=await userRef().get();if(d.exists)me=d.data();else{me=fresh((fa.currentUser.displayName||'Pelajar').slice(0,40));await userRef().set(me)}}
+try{const d=await userRef().get();if(d.exists)me=d.data();else{me=fresh((fa.currentUser.displayName||'').replace(EMOJI,'').trim().slice(0,40)||'Pelajar');await userRef().set(me)}}
 catch(e){view(`<p>Gagal memuat: ${esc(e.message)}</p><button id="re">Coba lagi</button>`);return on('#re',home)}
 try{isDev=(await db.collection('admins').doc(fa.currentUser.uid).get()).exists}catch(e){isDev=false}
 render(me);
@@ -181,7 +183,7 @@ app.querySelectorAll('.lvp').forEach(x=>x.onclick=e=>{e.stopPropagation();showTi
 if(tab==='me')on('#tiers',showTiers);
 if(tab==='me')$('#ph').onchange=e=>setPhoto(e.target.files[0]);
 if(tab==='set'){
-if(me.cards>0)on('#sn',async()=>{const name=$('#nm').value.trim();if(!name||name===me.name)return alert('Isi nickname baru yang berbeda.');try{await userRef().update({name,cards:me.cards-1});home()}catch(e){alert(e.message)}});
+if(me.cards>0)on('#sn',async()=>{const name=$('#nm').value.trim();if(!name||name===me.name)return alert('Isi nickname baru yang berbeda.');if(!isDev&&adaEmoji(name))return alert('Nickname tidak boleh pakai emoji.');try{await userRef().update({name,cards:me.cards-1});home()}catch(e){alert(e.message)}});
 on('#gl',()=>{
 const used=titleId(me),m=document.createElement('div');m.className='modal';
 m.innerHTML=`<div class="scroll"><h2>Gelar</h2><div class="titles">${TITLES.map(t=>{const ok=canUse(me,t);return`<button class="tile ${t[0]===used?'used':''} ${ok?'':'lock'}" data-g="${t[0]}" ${ok?'':'disabled'}>${gelarTag(t[0])}<small>${t[0]===used?'Dipakai':ok?'Pakai':t[0]==='admin'?'Khusus Admin':'Terbuka di Lv '+t[2]}</small></button>`}).join('')}</div><button class="alt no2">Tutup</button></div>`;
