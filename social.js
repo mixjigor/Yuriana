@@ -6,6 +6,9 @@ const uid=()=>fa.currentUser.uid,pid=o=>[uid(),o].sort().join('_'),ref=o=>db.col
 const player=async id=>(await db.collection('board').doc(id).get()).data()||{name:'Pemain',xp:0};
 const title=p=>{const t=TITLES.find(x=>x[0]===p.title);return gelarTag(t&&lvl(p.xp)>=t[2]?t[0]:'member')};
 const card=(id,p,extra='')=>`<div class="frow"><button class="fp" data-uid="${esc(id)}">${avatar(p,'ava')}<span><b>${esc(p.name)}</b><small>Lv ${lvl(p.xp)}</small></span></button>${extra}</div>`;
+const status=p=>{if(p.done===undefined)return'<p>Status belum tersedia. Pemain ini perlu membuka aplikasi dulu.</p>';
+const L=lvl(p.xp);
+return`<div class="card" style="align-self:stretch;text-align:left"><h2>Status Pemain</h2>${[['Pangkat',TIERS[tierOf(L)][0]],['Level',L],['Total XP',p.xp],['Yuri Koin',p.coins],['Streak',(p.lastDay>=day(1)?p.streak:0)+' hari'],['Materi lulus',p.done+'/'+LESSONS.length],['Akurasi 20 latihan terakhir',p.acc<0?'belum ada':p.acc+'%']].map(x=>`<p class="stat"><span>${x[0]}</span><b>${esc(x[1])}</b></p>`).join('')}</div>`};
 const close=()=>{token++;if(stop)stop();stop=null};
 const open=(head,body,cls='')=>{box.hidden=false;box.className=cls;box.innerHTML=`<header><button data-s="${cls==='chat'?'list':'close'}">‹</button><b>${head}</b></header>${body}`};
 const fail=e=>{const m=box.querySelector('.msg')||box;m.insertAdjacentHTML('beforeend',`<p>Gagal: ${esc(e.message)}</p>`)};
@@ -30,7 +33,7 @@ const p=await player(o),f=o===uid()?null:(await ref(o).get()).data();
 if(me!==token)return;
 const b=(s,t)=>`<button data-s="${s}" data-o="${o}">${t}</button>`;
 const act=o===uid()?'':!f?b('add','➕ Tambah teman'):f.status==='ok'?b('chat','💬 Chat')+b('del','Hapus teman'):f.from===uid()?b('no','Batalkan permintaan'):b('yes','Terima pertemanan')+b('no','Tolak');
-box.querySelector('.msg').innerHTML=`<div class="prof">${avatar(p,'ava')}<h2>${esc(p.name)}</h2>${title(p)}<p>Level ${lvl(p.xp)} · ${p.xp} XP</p>${act}</div>`;
+box.querySelector('.msg').innerHTML=`<div class="prof">${avatar(p,'ava')}<h2>${esc(p.name)}</h2>${title(p)}<p>Level ${lvl(p.xp)} · ${p.xp} XP</p>${act}${status(p)}</div>`;
 }catch(e){fail(e)}
 }
 
