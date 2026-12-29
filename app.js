@@ -11,6 +11,8 @@ const alert=m=>{const n=document.createElement('div');n.className='toast';n.text
 const PRICE=100;
 // [nama, level minimal, simbol, warna gelap, warna terang]
 const merah=t=>esc(t).replace(/\[([^\]]+)\]/g,'<b class="merah">$1</b>');
+const adaKanji=k=>/[\u4e00-\u9fff]/.test(k.split('=')[0]);
+const daftar=(judul,list)=>list.length?`<div class="daftar"><b>${judul}</b>${list.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:'';
 const TIERS=[['Stone',1,'●','#4a4a52','#8d8d99'],['Bronze',50,'▰','#7a4326','#d98a55'],['Silver',150,'▰','#526079','#b9c6dc'],['Gold',250,'▰','#8a6a12','#f0c95a'],['Emerald',350,'⬢','#17704a','#55d49a'],['Diamond',450,'◆','#1d5f86','#7fd0e8'],['Master',550,'◉','#47550f','#a9c441'],['Mythic',650,'✦','#4a2590','#a77bff'],['Ascendant',750,'▲','#8a1430','#ee5a78'],['Celestial',850,'☼','#2b5590','#e0a93a'],['Eternal',1000,'⧗','#1f2a5e','#c9a45a'],['Divine',1200,'⬙','#0f5a66','#4fd8e8'],['Transcendent',1400,'❖','#7a1f86','#f08ad0'],['Cosmic',1700,'✺','#1a1a60','#8a7bff'],['Infinity',2000,'∞','#3a2a08','#ffd76a']];
 const need=L=>Math.min(30+5*Math.floor((L-1)/10),350);
 const xpFor=L=>{let t=0;for(let k=1;k<L;k++)t+=need(k);return t};
@@ -201,7 +203,7 @@ const items=l.pool?l.pool():[...l.items];
 for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
 const go=()=>quiz({...l,items},0,0);
 if(!l.learn||!l.learn.length)return go();
-view(`<h1>Pelajari dulu</h1><h2>${esc(l.title)}</h2><div class="paper">${l.learn.map(([t,c,a])=>`<p>${merah(t)}</p><p class="contoh"><b>Contoh</b><br>${merah(c)}<br><i>${esc(a)}</i></p>`).join('')}${l.kosakata.length?`<p><b>Kosakata</b><br>${l.kosakata.map(esc).join(', ')}</p>`:''}</div><button id="go">Mulai ${items.length} soal</button><button class="alt" id="x">✕ Keluar latihan</button>`);
+view(`<h1>Pelajari dulu</h1><h2>${esc(l.title)}</h2><div class="paper">${l.learn.map(([t,c,a])=>`<p>${merah(t)}</p><p class="contoh"><b>Contoh</b><br>${merah(c)}<br><i>${esc(a)}</i></p>`).join('')}${daftar('Kosakata',l.kosakata.filter(k=>!adaKanji(k)))}${daftar('Kanji',l.kosakata.filter(adaKanji))}</div><button id="go">Mulai ${items.length} soal</button><button class="alt" id="x">✕ Keluar latihan</button>`);
 on('#go',go);on('#x',home);
 }
 // cocokkan, esai, susun kalimat, benar/salah
