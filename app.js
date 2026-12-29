@@ -32,6 +32,7 @@ const KANA_R=['a i u e o','ka ki ku ke ko','sa shi su se so','ta chi tsu te to',
 const KANA={hira:['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や-ゆ-よ','らりるれろ','わ---を','ん----'],kata:['アイウエオ','カキクケコ','サシスセソ','タチツテト','ナニヌネノ','ハヒフヘホ','マミムメモ','ヤ-ユ-ヨ','ラリルレロ','ワ---ヲ','ン----']};
 const kanaTable=k=>`<table class="kana">${KANA[k].map((row,i)=>{const r=KANA_R[i].split(' ');return`<tr>${[...row].map((c,j)=>c==='-'?'<td class="empty"></td>':`<td><b lang="ja">${c}</b><small>${r[j]}</small></td>`).join('')}</tr>`}).join('')}</table>`;
 const ITEMS=[
+{id:'frame-yinyang',name:'Bingkai Yin Yang',price:120000,info:'Bingkai foto profil',img:'img/frame/frame-yinyang.png'},
 {id:'frame-casino',name:'Bingkai casino',price:5000,info:'Bingkai foto profil',img:'img/frame/frame-casino.png'},
 {id:'frame-naga',name:'Bingkai Naga',price:8000,info:'Bingkai foto profil',img:'img/frame/frame-naga.png'},
 {id:'frame-emas',name:'Bingkai Emas',price:150,info:'Bingkai foto profil'},
