@@ -127,7 +127,7 @@ const row=(attr,name,info,mark)=>`<button class="row" ${attr}><span>${name}<smal
 let body;
 if(!level)body=banner('Pilih level','Mau belajar apa?')+`<div class="path list">${['N5','N4','N3','N2','N1'].map(n=>{const g=main.filter(l=>l.level===n);return row(`data-lv="${n}"`,'JLPT '+n,g.length?g.filter(passed).length+'/'+g.length+' materi lulus':'Materi sedang disiapkan','›')}).join('')}</div>`;
 else if(!bab)body=`<button class="alt back" data-lv="">‹ Semua level</button>`+banner('JLPT '+level,group.length?'Pilih bab':'Materi sedang disiapkan')+`<div class="path list">${babs.map(n=>{const g=group.filter(l=>babOf(l)===n),open=g.some(l=>!locked(l));return row(`data-bab="${n}"`,'Bab '+n,g.filter(passed).length+'/'+g.length+' planet lulus',g.every(passed)?'✓':open?'›':'Terkunci')}).join('')}</div>`;
-else body=`<button class="alt back" data-bab="">‹ Daftar bab</button>`+banner('JLPT '+level+' · Bab '+bab,(inBab.find(l=>!passed(l))||{title:'Bab selesai!'}).title)+`<div class="path">${inBab.map((l,i)=>`<button class="node c${i%4} ${passed(l)?'done':''} ${l===cur?'now':''} ${locked(l)?'locked':''}" style="--x:${[0,70,0,-70][i%4]}px" data-id="${l.id}">${l===cur?'<em>Mulai</em>':''}<span>${esc(l.items[0][0].charAt(0))}</span><small>${passed(l)?'✓ ':''}${esc(l.title)}</small></button>`).join('')}</div>`;
+else body=`<button class="alt back" data-bab="">‹ Daftar bab</button>`+banner('JLPT '+level+' · Bab '+bab,(inBab.find(l=>!passed(l))||{title:'Bab selesai!'}).title)+`<div class="path">${inBab.map((l,i)=>`<button class="node c${i%4} ${passed(l)?'done':''} ${l===cur?'now':''} ${locked(l)?'locked':''}" style="--x:${[0,70,0,-70][i%4]}px" data-id="${l.id}">${l===cur?'<em>Mulai</em>':''}<span>${esc(((l.title+' '+(l.learn||[]).join(' ')).match(/[\u3041-\u30ff\u4e00-\u9fff]/)||['★'])[0])}</span><small>${passed(l)?'✓ ':''}${esc(l.title)}</small></button>`).join('')}</div>`;
 const L=lvl(me.xp),have=me.xp-xpFor(L),max=xpFor(L+1)-xpFor(L);
 const top=level?'':`<div class="hud"><button class="pp" data-tab="me">${avatar(me,'ava')}<span><b class="nick">${esc(me.name)}</b><span class="tags">${badge(me)}${lvBadge(me.xp)}</span></span></button><div class="exp"><small>EXP</small><progress max="${max}" value="${have}"></progress><small>${have} / ${max}</small></div></div>
 <div class="quick"><div><b>🔥 ${streak}</b><small>streak</small></div><div><b>🪙 ${me.coins||0}</b><small>koin</small></div><button data-tab="job">💼 Kerja</button></div>`;
@@ -190,7 +190,7 @@ on('#out',()=>{tab='home';fa.signOut()});
 }
 function study(l){
 document.body.classList.add('lesson');
-const items=[...l.items];
+const items=l.pool?l.pool():[...l.items];
 for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
 const go=()=>quiz({...l,items},0,0);
 if(!l.learn||!l.learn.length)return go();
