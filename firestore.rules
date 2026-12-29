@@ -99,7 +99,8 @@ service cloud.firestore {
   'n5-bunpou-keterangan-sifat':20,
   'n5-bunpou-sukoshi-yoku':20,
   'n5-bunpou-desu-ga':20,
-  'n5-bunpou-amari-zenzen':20
+  'n5-bunpou-amari-zenzen':20,
+  'n5-ujian-2':20
 };
         let n = request.resource.data;
         let old = resource.data.best.get(k, 0);
