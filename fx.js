@@ -2,10 +2,19 @@
 let ac;
 document.addEventListener('click',()=>{
 ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
-const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
-o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(1500,t+.08);
-g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);
-o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15);
+// ketukan meja: dentum kayu rendah + bunyi "tak" pendek
+const t=ac.currentTime;
+[[190,95,.45,.09],[420,330,.18,.05]].forEach(([dari,ke,vol,lama])=>{
+const o=ac.createOscillator(),g=ac.createGain();
+o.frequency.setValueAtTime(dari,t);o.frequency.exponentialRampToValueAtTime(ke,t+lama);
+g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+lama);
+o.connect(g).connect(ac.destination);o.start(t);o.stop(t+lama);
+});
+const buf=ac.createBuffer(1,Math.floor(ac.sampleRate*.02),ac.sampleRate),d=buf.getChannelData(0);
+for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;
+const n=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
+n.buffer=buf;f.type='bandpass';f.frequency.value=1800;v.gain.value=.35;
+n.connect(f).connect(v).connect(ac.destination);n.start(t);
 });
 // suara benar (naik) dan salah (turun)
 ['senang','sedih'].forEach(p=>new Image().src=`img/kitsune/kitsune-${p}.png`);
