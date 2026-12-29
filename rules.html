@@ -8,7 +8,7 @@ button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:12px;backg
 <textarea id="out" readonly></textarea><button id="copy">Salin</button>
 <script>
 (async()=>{
-const list=[],warn=[],seen=new Set();
+const list=[],warn=[],seen=new Set(),babs={};
 for(const lv of ['n5','n4','n3','n2','n1'])for(const kat of ['bunpou','goi','kanji','dokkai']){
 const path=`data/${lv}/${kat}.json`;
 try{
@@ -22,9 +22,11 @@ if(seen.has(id)){warn.push(path+': id "'+m.id+'" dobel');continue}
 seen.add(id);
 if(m.soal.length>20)warn.push(id+': lebih dari 20 soal, naikkan juga batas dx <= 200 di rules');
 list.push(`  '${id}':${m.soal.length}`);
+const u=`${lv}-ujian-${m.bab}`;babs[u]=(babs[u]||0)+m.soal.length;
 }
 }catch(e){warn.push(path+': '+e.message)}
 }
+for(const[u,n]of Object.entries(babs))list.push(`  '${u}':${Math.min(n,20)}`);
 const out=document.querySelector('#out');
 out.value='let max = {\n'+list.join(',\n')+'\n};';
 document.querySelector('#info').textContent=list.length+' materi ditemukan.'+(warn.length?'\n⚠️ '+warn.join('\n⚠️ '):'');
