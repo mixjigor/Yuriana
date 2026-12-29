@@ -57,9 +57,11 @@ on('#rs',()=>run(async()=>{await fa.sendPasswordResetEmail(val().email);auth('Ji
 let tab='home',level=null,bab=null,isDev=false,board=null,synced='';
 // salinan data publik pemain untuk leaderboard
 function syncBoard(me){
-const d={name:me.name,xp:me.xp,photo:me.photo||'',equip:me.equip||'',title:me.title||''},key=fa.currentUser.uid+JSON.stringify(d);
+const d={name:me.name,xp:me.xp,photo:me.photo||'',equip:me.equip||'',title:me.title||''},rec=me.history,c=rec.reduce((n,r)=>n+r.correct,0),t=rec.reduce((n,r)=>n+r.total,0),full={...d,coins:me.coins||0,streak:me.streak||0,lastDay:me.lastDay||'',done:LESSONS.filter(l=>(me.best[l.id]||0)/l.items.length>=.8).length,acc:t?Math.round(c/t*100):-1},key=fa.currentUser.uid+JSON.stringify(full);
 if(key===synced)return;synced=key;
-db.collection('board').doc(fa.currentUser.uid).set(d).catch(()=>{synced=''});
+const ref=db.collection('board').doc(fa.currentUser.uid);
+// kalau rules baru belum di-Publish, tetap simpan data dasar supaya leaderboard jalan
+ref.set(full).catch(()=>ref.set(d)).catch(()=>{synced=''});
 }
 async function openBoard(me){
 tab='top';board=null;render(me);
@@ -129,8 +131,8 @@ if(!level)body=banner('Pilih level','Mau belajar apa?')+`<div class="path list">
 else if(!bab)body=`<button class="alt back" data-lv="">‹ Semua level</button>`+banner('JLPT '+level,group.length?'Pilih bab':'Materi sedang disiapkan')+`<div class="path list">${babs.map(n=>{const g=group.filter(l=>babOf(l)===n),open=g.some(l=>!locked(l));return row(`data-bab="${n}"`,'Bab '+n,g.filter(passed).length+'/'+g.length+' planet lulus',g.every(passed)?'✓':open?'›':'Terkunci')}).join('')}</div>`;
 else body=`<button class="alt back" data-bab="">‹ Daftar bab</button>`+banner('JLPT '+level+' · Bab '+bab,(inBab.find(l=>!passed(l))||{title:'Bab selesai!'}).title)+`<div class="path">${inBab.map((l,i)=>`<button class="node c${i%4} ${passed(l)?'done':''} ${l===cur?'now':''} ${locked(l)?'locked':''}" style="--x:${[0,70,0,-70][i%4]}px" data-id="${l.id}">${l===cur?'<em>Mulai</em>':''}<span>${esc(((l.title+' '+(l.learn||[]).join(' ')).match(/[\u3041-\u30ff\u4e00-\u9fff]/)||['★'])[0])}</span><small>${passed(l)?'✓ ':''}${esc(l.title)}</small></button>`).join('')}</div>`;
 const L=lvl(me.xp),have=me.xp-xpFor(L),max=xpFor(L+1)-xpFor(L);
-const top=level?'':`<div class="hud"><button class="pp" data-tab="me">${avatar(me,'ava')}<span><b class="nick">${esc(me.name)}</b><span class="tags">${badge(me)}${lvBadge(me.xp)}</span></span></button><div class="exp"><small>EXP</small><progress max="${max}" value="${have}"></progress><small>${have} / ${max}</small></div></div>
-<div class="quick"><div><b>🔥 ${streak}</b><small>streak</small></div><div><b>🪙 ${me.coins||0}</b><small>koin</small></div><button data-tab="job">💼 Kerja</button><button class="fbtn">👥 Teman</button></div>`;
+const top=level?'':`<div class="hud"><button class="cog" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.5 3 2 1.2 2.9-1.1 2 3.5-2.4 1.9v2.9l2.4 1.9-2 3.5-2.9-1.1-2 1.2-.5 3h-4l-.5-3-2-1.2-2.9 1.1-2-3.5L5 13.4v-2.9L2.6 8.6l2-3.5 2.9 1.1 2-1.2zM12 9a3 3 0 100 6 3 3 0 000-6z"/></svg></button><div class="drop" hidden><button class="fbtn">👥 Teman</button></div><button class="pp" data-tab="me">${avatar(me,'ava')}<span><b class="nick">${esc(me.name)}</b><span class="tags">${badge(me)}${lvBadge(me.xp)}</span></span></button><div class="exp"><small>EXP</small><progress max="${max}" value="${have}"></progress><small>${have} / ${max}</small></div></div>
+<div class="quick"><div><b>🔥 ${streak}</b><small>streak</small></div><div><b>🪙 ${me.coins||0}</b><small>koin</small></div><button data-tab="job">💼 Kerja</button></div>`;
 return`<div class="map ${level?'full':''}">${top}
 ${body}</div>`},
 top:boardPage,
@@ -152,6 +154,7 @@ view(pages[tab]()+(tab==='set'||tab==='top'||(tab==='home'&&level)?'':`<nav>${[[
 const each=(q,f)=>app.querySelectorAll(q).forEach(x=>x.onclick=()=>f(x.dataset));
 each('[data-tab]',d=>{tab=d.tab;render(me)});
 each('.lbtn',()=>openBoard(me));
+each('.cog',()=>{const d=$('.drop');d.hidden=!d.hidden});
 syncBoard(me);
 each('[data-lv]',d=>{level=d.lv||null;bab=null;render(me)});
 each('[data-bab]',d=>{bab=Number(d.bab)||null;render(me)});
