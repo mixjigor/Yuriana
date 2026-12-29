@@ -100,7 +100,14 @@ service cloud.firestore {
   'n5-bunpou-sukoshi-yoku':20,
   'n5-bunpou-desu-ga':20,
   'n5-bunpou-amari-zenzen':20,
-  'n5-ujian-2':20
+  'n5-ujian-2':20,
+  // N5 Bab 3
+  'n5-bunpou-masu-waktu':20,
+  'n5-bunpou-i-lampau':20,
+  'n5-bunpou-na-lampau':20,
+  'n5-bunpou-mashou':20,
+  'n5-bunpou-tai':20,
+  'n5-bunpou-te-kudasai':20
 };
         let n = request.resource.data;
         let old = resource.data.best.get(k, 0);
