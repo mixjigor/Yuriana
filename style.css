@@ -348,3 +348,4 @@ body.lesson:has(.paper) h1,body.lesson:has(.paper) h2{color:#3a2f22;text-shadow:
 body.lesson .paper{margin:12px 0 18px;padding:32px 16px 32px 40px;border-radius:6px;color:#2b2a33;line-height:32px;box-shadow:0 4px 14px #0003;background:linear-gradient(90deg,transparent 28px,#e58b8b 28px 30px,transparent 30px),repeating-linear-gradient(transparent 0 31px,#b9cbe0 31px 32px),#fffdf5}
 body.lesson .paper p{margin:0 0 32px;padding:0;background:none;border-radius:0}
 body.lesson .paper p:last-child{margin:0}
+body:has(.paper) #sky,body:has(.paper) .beams{display:none}
