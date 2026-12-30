@@ -10,7 +10,8 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.token.email_verified == true;
       allow write: if request.auth != null && request.auth.uid == uid
         && request.auth.token.email_verified == true
-        && request.resource.data.keys().hasOnly(['name','xp','photo','equip','title','coins','streak','lastDay','done','acc'])
+        && request.resource.data.keys().hasOnly(['name','xp','photo','equip','title','coins','streak','lastDay','done','acc','pajang'])
+        && request.resource.data.get('pajang',[]) == me().get('pajang',[])
         && request.resource.data.get('coins',0) == me().get('coins',0)
         && request.resource.data.get('streak',0) == me().get('streak',0)
         && request.resource.data.get('lastDay','') == me().get('lastDay','')
@@ -58,7 +59,10 @@ service cloud.firestore {
         && request.auth.token.email_verified == true; }
       function valid() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['name','xp','streak','lastDay','best','history','photo','coins','cards','items','equip','title','misi'])
+        return d.keys().hasOnly(['name','xp','streak','lastDay','best','history','photo','coins','cards','items','equip','title','misi','koleksi','peti','pajang'])
+          && d.get('pajang',[]) is list && d.get('pajang',[]).size() <= 3
+          && d.get('pajang',[]).removeAll(d.get('koleksi',[])).removeAll(['']).size() == 0
+          && d.get('koleksi',[]) is list
           && d.get('misi',{}) is map
           && d.get('items',[]) is list
           && (d.get('equip','') == '' || d.get('items',[]).hasAny([d.get('equip','')]))
@@ -165,6 +169,16 @@ service cloud.firestore {
         return n == o || (n.day >= o.get('day','') && n.done.hasAll(misiLama())
           && request.resource.data.history != resource.data.history);
       }
+      // peti: sekali sehari, hanya kalau 4 misi hari itu selesai, tambah 1 barang
+      function petiOk() {
+        let n = request.resource.data;
+        let o = resource.data;
+        let lama = o.get('koleksi',[]);
+        let baru = n.get('koleksi',[]);
+        return (baru == lama && n.get('peti','') == o.get('peti',''))
+          || (n.peti > o.get('peti','') && n.peti == n.misi.day && n.misi.done.size() >= 4
+            && baru.size() == lama.size() + 1 && baru[0:lama.size()] == lama);
+      }
       function changeOk() {
         let n = request.resource.data;
         let o = resource.data;
@@ -174,7 +188,7 @@ service cloud.firestore {
         let oi = o.get('items',[]);
         let ni = n.get('items',[]);
         let add = ni.removeAll(oi);
-        return bestOk() && misiOk() && ((n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
+        return bestOk() && misiOk() && petiOk() && ((n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
               && ni.hasAll(oi) && add.size() == 1
               && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':8000,'frame-casino':5000,'frame-yinyang':120000}[add[0]])
           || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (bonus() == 0 ? (dc == 0 || dc == dx) : dc == dx + bonus()))
