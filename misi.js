@@ -70,8 +70,8 @@ document.head.append(css);
 // Gambar ditaruh di folder hadiah/. Kalau gambarnya belum ada, emojinya yang tampil.
 const HADIAH=[
 {id:'pedang',nama:'Pedang kekosongan',gambar:'hadiah/pedang-kekosongan.png',emoji:'🗡️'},
-{id:'bingkai1',nama:'Bingkai kekosongan',gambar:'hadiah/bingkai-kekosongan.png',emoji:'♠️'},
-{id:'bingkai2',nama:'Bingkai kanji',gambar:'hadiah/bingkai-kanji.png',emoji:'🌸'}];
+{id:'bingkai1',bingkai:true,pas:'width:190%;translate:-54.3% -48.2%',nama:'Bingkai kekosongan',gambar:'hadiah/bingkai-kekosongan.png',emoji:'♠️'},
+{id:'bingkai2',bingkai:true,pas:'width:190%;translate:-54% -49.6%',nama:'Bingkai kanji',gambar:'hadiah/bingkai-kanji.png',emoji:'🌸'}];
 const lihat=x=>x.gambar?`<img src="${x.gambar}" alt="" onerror="this.replaceWith('${x.emoji}')">`:x.emoji;
 // 1 peti per hari, hanya kalau SEMUA misi selesai
 const sudahBuka=(u,hari)=>String(u.peti||'').startsWith(hari);
@@ -159,7 +159,7 @@ el.querySelector('button').onclick=()=>{el.remove();home()};
 
 // ===== ETALASE PROFIL (3 tempat pajangan, bisa dilihat orang lain) =====
 // semua barang yang bisa dipajang: dari Toko dan dari peti (limited)
-const LIMITED=HADIAH.map(h=>({...h,name:h.nama,info:'Hadiah dari peti misi',limited:true}));
+const LIMITED=HADIAH.map(h=>({...h,name:h.nama,info:h.bingkai?'Bingkai foto profil dari peti misi':'Hadiah dari peti misi',limited:true,img:h.bingkai?h.gambar:undefined}));
 const labelLimited=x=>x.limited?'<span class="lim-w"><span class="limited">LIMITED</span></span>':'';
 const barangPunya=me=>[...ITEMS.filter(x=>owned(me,x.id)),...LIMITED.filter(x=>isDev||(me.koleksi||[]).includes(x.id))];
 function etalase(isi=[],punyaku){
