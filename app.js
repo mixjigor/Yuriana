@@ -37,12 +37,12 @@ const kanaTable=k=>`<table class="kana">${KANA[k].map((row,i)=>{const r=KANA_R[i
 const EMOJI=/[\p{So}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu;
 const adaEmoji=s=>s.search(EMOJI)>=0;
 const ITEMS=[
-{id:'frame-yinyang',name:'Bingkai Yin Yang',price:120000,info:'Bingkai foto profil',img:'img/frame/frame-yinyang.png'},
-{id:'frame-casino',name:'Bingkai casino',price:5000,info:'Bingkai foto profil',img:'img/frame/frame-casino.png'},
-{id:'frame-naga',name:'Bingkai Naga',price:8000,info:'Bingkai foto profil',img:'img/frame/frame-naga.png'},
-{id:'frame-emas',name:'Bingkai Emas',price:150,info:'Bingkai foto profil'},
-{id:'frame-sakura',name:'Bingkai Sakura',price:200,info:'Bingkai foto profil'},
-{id:'frame-aurora',name:'Bingkai Aurora',price:250,info:'Bingkai foto profil'},
+{id:'frame-yinyang',name:'Yin Yang',price:120000,info:'Bingkai foto profil',img:'img/frame/frame-yinyang.png'},
+{id:'frame-casino',name:'Casino',price:5000,info:'Bingkai foto profil',img:'img/frame/frame-casino.png'},
+{id:'frame-naga',name:'Naga',price:8000,info:'Bingkai foto profil',img:'img/frame/frame-naga.png'},
+{id:'frame-emas',name:'Emas',price:150,info:'Bingkai foto profil'},
+{id:'frame-sakura',name:'Sakura',price:200,info:'Bingkai foto profil'},
+{id:'frame-aurora',name:'Aurora',price:250,info:'Bingkai foto profil'},
 {id:'planet',name:'Planet Mini',price:120,info:'Koleksi'},
 {id:'komet',name:'Kristal Komet',price:300,info:'Koleksi langka'}];
 const owned=(me,id)=>isDev||(me.items||[]).includes(id); // admin punya semua
@@ -99,7 +99,7 @@ render(me);
 }
 function avatar(me,cls){
 const f=[...ITEMS,...LIMITED].find(t=>t.id===me.equip);
-if(f&&f.img)return`<span class="avw${f.limited?' lim':''}">${face(me,cls)}<img class="fr" src="${f.img}" style="${f.pas||''}" alt=""></span>`;
+if(f&&f.img)return`<span class="avw${f.limited?' lim':''}" style="--foto:${f.foto||.92}">${face(me,cls)}<img class="fr" src="${f.img}" style="${f.pas||''}" alt=""></span>`;
 return face(me,f?cls+' '+f.id:cls);
 }
 function face(me,cls){
