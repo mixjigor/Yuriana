@@ -98,8 +98,8 @@ try{isDev=(await db.collection('admins').doc(fa.currentUser.uid).get()).exists}c
 render(me);
 }
 function avatar(me,cls){
-const f=ITEMS.find(t=>t.id===me.equip);
-if(f&&f.img)return`<span class="avw">${face(me,cls)}<img class="fr" src="${f.img}" alt=""></span>`;
+const f=[...ITEMS,...LIMITED].find(t=>t.id===me.equip);
+if(f&&f.img)return`<span class="avw">${face(me,cls)}<img class="fr" src="${f.img}" style="${f.pas||''}" alt=""></span>`;
 return face(me,f?cls+' '+f.id:cls);
 }
 function face(me,cls){
@@ -173,7 +173,7 @@ if(tab==='shop')on('#buy',async()=>{$('#buy').disabled=true;try{await db.runTran
 each('[data-kana]',d=>{kana=d.kana;render(me)});
 each('[data-bag]',d=>{bag=d.bag;render(me)});
 each('[data-item]',d=>{
-const t=[...ITEMS,...LIMITED].find(x=>x.id===d.item)||{id:'rename',name:'Rename Card',info:'Dipakai di halaman Profil.'},frame=t.id.startsWith('frame'),used=me.equip===t.id;
+const t=[...ITEMS,...LIMITED].find(x=>x.id===d.item)||{id:'rename',name:'Rename Card',info:'Dipakai di halaman Profil.'},frame=t.id.startsWith('frame')||!!t.bingkai,used=me.equip===t.id;
 const m=document.createElement('div');m.className='modal';
 m.innerHTML=`<div>${art(t)}<h2>${t.name}</h2>${labelLimited(t)}<p>${t.info}</p>${frame?`<p>${used?'Lepas':'Pakai'} bingkai ini?</p><button class="yes">OK</button>`:''}<button class="alt no2">${frame?'Batal':'Tutup'}</button></div>`;
 app.append(m);
