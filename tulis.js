@@ -1,9 +1,8 @@
-// Latihan menulis kana dan kanji: jiplak huruf samar pakai jari.
+// Latihan menulis kana (bebas) dan papan tulis untuk soal kanji: jiplak huruf samar pakai jari.
 (()=>{
 const SET={
 hira:['Hiragana',[...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん']],
-kata:['Katakana',[...'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン']],
-kanji:['Kanji',[...'一二三四五六七八九十百千万円日月火水木金土年時分半今人男女子父母友先生学校本車上下中外右左前後東西南北大小高安長新古白山川天気雨花魚食飲見聞読書話言行来出入休立買間毎何名国語電']]};
+kata:['Katakana',[...'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン']]};
 const css=document.createElement('style');
 css.textContent=`
 .tl{position:fixed;inset:0;z-index:25;overflow:hidden auto;background:#12143a;color:#f6f4ff;text-align:center;padding:14px}
@@ -14,6 +13,31 @@ css.textContent=`
 .tl canvas{display:block;width:100%;max-width:340px;aspect-ratio:1;margin:0 auto;background:#fffaf0;border-radius:18px;touch-action:none}
 .tl .hasil{min-height:1.5em;margin:8px 0;font-weight:700}`;
 document.head.append(css);
+// papan tulis untuk soal. contoh=false: ditulis dari ingatan, posisi dan ukuran disamakan dulu
+window.papanTulis=(c,huruf,contoh)=>{
+const g=c.getContext('2d');let coret=[],aktif=null;
+const kanvas=()=>{const k=document.createElement('canvas');k.width=k.height=300;return k.getContext('2d',{willReadFrequently:true})};
+const gaya=x=>{x.font='240px "Hiragino Sans","Noto Sans JP",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineCap=x.lineJoin='round'};
+const garis=(x,l)=>{x.lineWidth=14;for(const s of l){x.beginPath();x.moveTo(...s[0]);for(const p of s)x.lineTo(...p);x.stroke()}};
+const gambar=()=>{g.clearRect(0,0,300,300);if(contoh){gaya(g);g.fillStyle='#00000026';g.fillText(huruf,150,160)}g.strokeStyle='#1c1a48';g.lineCap=g.lineJoin='round';garis(g,coret)};
+const titik=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);aktif=[titik(e)];coret.push(aktif);gambar()};
+c.onpointermove=e=>{if(aktif){aktif.push(titik(e));gambar()}};
+c.onpointerup=c.onpointercancel=()=>{aktif=null};
+gambar();
+const kotak=l=>{const x=l.map(p=>p[0]),y=l.map(p=>p[1]),a=Math.min(...x),b=Math.max(...x),d=Math.min(...y),e=Math.max(...y);return{x:(a+b)/2,y:(d+e)/2,s:Math.max(b-a,e-d,1)}};
+return{ada:()=>coret.length>0,hapus:()=>{coret=[];gambar()},kunci:()=>{c.onpointerdown=c.onpointermove=null},
+nilai:()=>{
+const a=kanvas(),lebar=kanvas(),u=kanvas();gaya(a);gaya(lebar);a.fillText(huruf,150,160);lebar.fillText(huruf,150,160);lebar.lineWidth=contoh?28:44;lebar.strokeText(huruf,150,160);
+const A=a.getImageData(0,0,300,300).data;let l=coret;
+if(!contoh){const isi=[];for(let p=3;p<A.length;p+=4)if(A[p]>128){const n=(p-3)/4;isi.push([n%300,n/300|0])}
+const t=isi.reduce((m,p)=>[Math.min(m[0],p[0]),Math.min(m[1],p[1]),Math.max(m[2],p[0]),Math.max(m[3],p[1])],[300,300,0,0]),H=kotak(coret.flat()),k=(Math.max(t[2]-t[0],t[3]-t[1])-12)/H.s;
+l=coret.map(s=>s.map(p=>[(p[0]-H.x)*k+(t[0]+t[2])/2,(p[1]-H.y)*k+(t[1]+t[3])/2]))}
+garis(u,l);
+const L=lebar.getImageData(0,0,300,300).data,U=u.getImageData(0,0,300,300).data;let h=0,kena=0,n=0,dalam=0;
+for(let p=3;p<A.length;p+=4){if(A[p]>128){h++;if(U[p]>128)kena++}if(U[p]>128){n++;if(L[p]>128)dalam++}}
+return n?Math.round(Math.min(kena/h/(contoh?.7:.55),1)*(dalam/n)*100):0}};
+};
 window.bukaTulis=()=>{
 let jenis='hira',i=0,contoh=true,coret=[],aktif=null;
 const el=document.createElement('div');el.className='tl';
