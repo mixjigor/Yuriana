@@ -45,7 +45,7 @@ const ITEMS=[
 {id:'frame-aurora',name:'Bingkai Aurora',price:250,info:'Bingkai foto profil'},
 {id:'planet',name:'Planet Mini',price:120,info:'Koleksi'},
 {id:'komet',name:'Kristal Komet',price:300,info:'Koleksi langka'}];
-const owned=(me,id)=>(me.items||[]).includes(id);
+const owned=(me,id)=>isDev||(me.items||[]).includes(id); // admin punya semua
 const art=t=>t.limited?`<i class="art lim">${lihat(t)}</i>`:t.img?`<img class="art pic" src="${t.img}" alt="">`:`<i class="art ${t.id}"></i>`;
 const fresh=name=>({name,coins:0,cards:0,xp:0,streak:0,lastDay:'',best:{},history:[]});
 const day=d=>new Date(Date.now()-d*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
