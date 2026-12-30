@@ -1,13 +1,14 @@
 // Suara kana dan latihan Hiragana / Katakana berhadiah XP + koin.
-// Suara memakai rekaman di suara.js, jadi HP tidak perlu punya suara Jepang.
-const bisaSuara=()=>!!window.SUARA;
-const pemutar=new Audio();
+// Suara memakai suara Jepang bawaan HP (tanpa file audio).
+const suaraJepang=()=>window.speechSynthesis?.getVoices().find(v=>/^ja([-_]|$)/i.test(v.lang));
+const bisaSuara=()=>!!window.speechSynthesis&&(!speechSynthesis.getVoices().length||!!suaraJepang());
+window.speechSynthesis?.getVoices(); // daftar suara dimuat belakangan di sebagian HP
 function ucap(huruf){
-const data=window.SUARA?.[ROMAJI[huruf]];
-if(!data)return alert('Suara belum termuat. Buka ulang aplikasinya ya.');
-pemutar.src='data:audio/mpeg;base64,'+data;
-// diabaikan kalau terpotong huruf berikutnya
-pemutar.play().catch(e=>{if(e.name!=='AbortError')alert('Suara gagal diputar. Ketuk sekali lagi.')});
+if(!bisaSuara())return alert('HP ini belum punya suara bahasa Jepang. Pasang dulu di pengaturan text-to-speech.');
+// dibaca sebagai katakana supaya は tidak jadi "wa" dan へ tidak jadi "e"
+const u=new SpeechSynthesisUtterance(huruf.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)));
+u.lang='ja-JP';u.rate=.8;const v=suaraJepang();if(v)u.voice=v;
+speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)ucap(b.dataset.say)});
 
@@ -26,7 +27,7 @@ const daftarLatihan=latihanKana().filter(l=>l.jenis===kana).map(l=>{const best=m
 return`<button class="${best===n?'done':''}" data-latih="${l.id}">${l.nama}<small>${best===n?'✓ Tamat':`${best}/${n} · sisa +${(n-best)*5} XP`}</small></button>`}).join('');
 return`<h1>Kana</h1><button id="tl">✍️ Latihan Menulis</button><div class="chips">${Object.entries(JENIS).map(([k,v])=>`<button data-kana="${k}" class="${kana===k?'on':''}">${v}</button>`).join('')}</div>
 <h2>Latihan ${JENIS[kana]}</h2><p class="sub">Tiap jawaban benar yang baru: +5 XP dan +5 Yuri Koin.</p><div class="latihan">${daftarLatihan}</div>
-<h2>Tabel</h2><p class="sub">Ketuk huruf untuk mendengar suaranya.</p>${kanaTable(KANA[kana])}<h2>Dakuon &amp; Handakuon</h2>${kanaTable(DAKU[kana])}<p class="sub"><small>Suara: "Mei" © Nagoya Institute of Technology / MMDAgent, CC BY 3.0</small></p>`;
+<h2>Tabel</h2><p class="sub">Ketuk huruf untuk mendengar suaranya.</p>${kanaTable(KANA[kana])}<h2>Dakuon &amp; Handakuon</h2>${kanaTable(DAKU[kana])}`;
 }
 const acak=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function pasangKana(){
