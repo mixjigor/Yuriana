@@ -77,7 +77,9 @@ service cloud.firestore {
       function titleOk() {
         let t = request.resource.data.get('title','');
         return t == resource.data.get('title','') || t in ['','member']
-          || (t == 'admin' && exists(/databases/$(database)/documents/admins/$(uid)))
+          || (t == 'admin' && exists(/databases/$(database)/documents/admins/$(uid))
+              && get(/databases/$(database)/documents/admins/$(uid)).data.get('peran','') != 'pengurus')
+          || (t == 'pengurus' && exists(/databases/$(database)/documents/admins/$(uid)))
           || (t in ['t100','t500','t1000','t1500','t2000']
               && request.resource.data.xp >= {'t100':5175,'t500':75975,'t1000':245650,'t1500':420650,'t2000':595650}[t]);
       }
