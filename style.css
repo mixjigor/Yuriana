@@ -358,3 +358,4 @@ body.lesson .paper p.contoh{margin-top:-32px}
 .paper .daftar span{overflow-wrap:anywhere}
 .paper .daftar:last-child{margin-bottom:0}
 .quick i{display:inline-block;font-style:normal}.quick .mati i{filter:grayscale(1);opacity:.5}
+.kanvas{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:0 auto 8px;background:#fffaf0;border-radius:18px;touch-action:none}
