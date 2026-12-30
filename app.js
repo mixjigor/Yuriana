@@ -99,7 +99,7 @@ render(me);
 }
 function avatar(me,cls){
 const f=[...ITEMS,...LIMITED].find(t=>t.id===me.equip);
-if(f&&f.img)return`<span class="avw">${face(me,cls)}<img class="fr" src="${f.img}" style="${f.pas||''}" alt=""></span>`;
+if(f&&f.img)return`<span class="avw${f.limited?' lim':''}">${face(me,cls)}<img class="fr" src="${f.img}" style="${f.pas||''}" alt=""></span>`;
 return face(me,f?cls+' '+f.id:cls);
 }
 function face(me,cls){
