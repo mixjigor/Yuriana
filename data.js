@@ -42,5 +42,5 @@ window.LESSONS.push(...group);
 if((SELESAI[level]||[]).includes(bab))window.LESSONS.push({id:`${level.toLowerCase()}-ujian-${bab}`,level,bab,title:`Ujian Bab ${bab}`,learn:[],items:pool(),pool});
 }}
 if(errors.length)alert('Ada file materi yang salah:\n'+errors.join('\n'));
-for(const src of ['misi.js','suara.js','kana.js','app.js','fx.js','streak.js','social.js','tulis.js']){const s=document.createElement('script');s.src=src;s.async=false;document.body.append(s)}
+for(const src of ['misi.js','kana.js','app.js','fx.js','streak.js','social.js','tulis.js']){const s=document.createElement('script');s.src=src;s.async=false;document.body.append(s)}
 })();
