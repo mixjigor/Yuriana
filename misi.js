@@ -70,8 +70,8 @@ document.head.append(css);
 // Gambar ditaruh di folder hadiah/. Kalau gambarnya belum ada, emojinya yang tampil.
 const HADIAH=[
 {id:'pedang',nama:'Pedang kekosongan',gambar:'hadiah/pedang-kekosongan.png',emoji:'🗡️'},
-{id:'bingkai1',bingkai:true,pas:'width:148%;translate:-52.1% -46.9%',nama:'Bingkai kekosongan',gambar:'hadiah/bingkai-kekosongan.png',emoji:'♠️'},
-{id:'bingkai2',bingkai:true,pas:'width:148%;translate:-53% -47.4%',nama:'Bingkai kanji',gambar:'hadiah/bingkai-kanji.png',emoji:'🌸'}];
+{id:'bingkai1',bingkai:true,foto:1.18,pas:'width:148%;translate:-52.5% -48.2%',nama:'Violet',gambar:'hadiah/bingkai-violet.png',emoji:'♠️'},
+{id:'bingkai2',bingkai:true,foto:1.03,pas:'width:148%;translate:-49.8% -47.6%',nama:'German',gambar:'hadiah/bingkai-german.png',emoji:'🌸'}];
 const lihat=x=>x.gambar?`<img src="${x.gambar}" alt="" onerror="this.replaceWith('${x.emoji}')">`:x.emoji;
 // 1 peti per hari, hanya kalau SEMUA misi selesai
 const sudahBuka=(u,hari)=>String(u.peti||'').startsWith(hari);
@@ -191,7 +191,7 @@ db.collection('board').doc(fa.currentUser.uid).update({pajang}).catch(()=>{});
 .etalase .rak{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:auto;min-width:0;min-height:88px;margin:0;padding:6px;font-size:2rem;background:#12143a;color:#f6f4ff;border:0;border-bottom:4px solid #d9a94a;border-radius:10px}
 .etalase small{font-size:.68rem}.etalase img{width:52px;height:52px;object-fit:contain}
 .peti-layar button[data-id] .art{display:inline-block;width:32px;height:32px;margin:0 8px 0 0;vertical-align:middle}
-.avw.lim .ava.ava{transform:scale(.92);border:0;box-shadow:none}
+.avw.lim .ava.ava{transform:scale(var(--foto,.92));border:0;box-shadow:none}
 nav{z-index:10}
 .center .avw.lim{margin:44px 0 40px}
 .etalase .rak .art{width:48px;height:48px;margin:0 auto}.etalase .rak .art.komet{width:36px;height:36px;margin:6px auto}
