@@ -213,18 +213,21 @@ on('#go',go);on('#x',home);
 function special(l,i,score,log){
 const x=l.items[i],s=x[7],t=x[6],mix=a=>[...a].sort(()=>Math.random()-.5),norm=v=>v.toLowerCase().replace(/[\s.,!?。、]/g,'');
 let html='',ask=s.tanya,q=s.jp||'';
-if(t==='cocok'){ask=ask||'Cocokkan Jepang dan Indonesia';q=s.pasangan.map(p=>p[0]).join('、');const R=mix(s.pasangan.map((p,n)=>n));
+if(t==='tulis'){q=s.arti;html='<canvas class="kanvas" width="300" height="300"></canvas><button class="alt" id="h">Hapus</button><button id="s">Jawab</button>';}
+else if(t==='cocok'){ask=ask||'Cocokkan Jepang dan Indonesia';q=s.pasangan.map(p=>p[0]).join('、');const R=mix(s.pasangan.map((p,n)=>n));
 html=`<div class="match"><div>${s.pasangan.map((p,n)=>`<button class="alt" data-l="${n}">${esc(p[0])}</button>`).join('')}</div><div>${R.map(n=>`<button class="alt" data-r="${n}">${esc(s.pasangan[n][1])}</button>`).join('')}</div></div>`;}
 else if(t==='susun'){ask=ask||'Buat kalimat: '+s.arti;q=s.arti;html=`<div class="made card"></div><div class="words">${mix(s.kata.map((w,n)=>[w,n])).map(([w,n])=>`<button class="alt" data-w="${n}">${esc(w)}</button>`).join('')}</div><button class="alt" id="r">Ulangi</button><button id="s">Jawab</button>`;}
 else if(t==='bs'){ask=ask||'Kalimat ini benar atau salah?';html='<button class="alt" data-b="1">Benar</button><button class="alt" data-b="0">Salah</button>';}
 else{ask=ask||'Jawab dengan mengetik';html='<textarea id="a" rows="3" autocapitalize="off"></textarea><button id="s">Jawab</button>';}
-view(`<p>Soal ${i+1}/${l.items.length}</p>${t==='cocok'||t==='susun'?'':`<div class="jp long">${esc(q)}</div>`}<p>${esc(ask)}</p>${html}<div id="f"></div><button class="alt" id="x">✕ Keluar latihan</button>`);
+view(`<p>Soal ${i+1}/${l.items.length}</p>${t==='cocok'||t==='susun'||t==='tulis'?'':`<div class="jp long">${esc(q)}</div>`}<p>${esc(ask)}</p>${html}<div id="f"></div><button class="alt" id="x">✕ Keluar latihan</button>`);
 on('#x',home);
 const all=v=>[...document.querySelectorAll(v)];let done=false,made=[],sel=null;const pair={};
 const finish=(ok,yours,right,head)=>{if(done)return;done=true;window.sfx?.(ok);
 log.push({q,ask,yours,right,why:s.penjelasan||'',ok});
 $('#f').innerHTML=`<div class="card"><b class="${ok?'ok':'no'}">${head||(ok?'Benar':'Belum tepat')}</b><br>${head?'Yang perlu diingat':'Jawaban'}: ${esc(right)}<br>${esc(s.penjelasan||'')}</div><button id="n">Lanjut</button>`;
 on('#n',()=>quiz(l,i+1,score+ok,log))};
+const pt=t==='tulis'?papanTulis($('.kanvas'),s.tulis,!!s.contoh):null;
+all('#h').forEach(b=>b.onclick=()=>{if(!done)pt.hapus()});
 all('[data-w]').forEach(b=>b.onclick=()=>{if(done)return;made.push(s.kata[b.dataset.w]);b.disabled=true;$('.made').textContent=made.join(' ')});
 all('#r').forEach(b=>b.onclick=()=>{if(done)return;made=[];all('[data-w]').forEach(w=>w.disabled=false);$('.made').textContent=''});
 let left=t==='cocok'?s.pasangan.length:0;const wrong=[];
@@ -235,7 +238,8 @@ if(l[1]!==r[1]){wrong.push(l[0]+' = '+l[1]);[a,b].forEach(o=>{o.classList.add('m
 if(!--left)finish(!wrong.length,wrong.length?'Salah '+wrong.length+' kali':'Semua tepat',wrong.length?[...new Set(wrong)].join(', '):'semua pasangan tepat',wrong.length?'Salah '+wrong.length+' kali, sisanya benar':'')});
 all('[data-b]').forEach(b=>b.onclick=()=>{const say=b.dataset.b==='1';finish(say===s.benar,say?'Benar':'Salah',s.benar?'Benar':'Salah')});
 all('#s').forEach(b=>b.onclick=()=>{
-if(t==='susun'){if(made.length<s.kata.length)return;finish(made.join('')===s.kata.join(''),made.join(' '),s.kata.join(' '))}
+if(pt){if(!pt.ada())return;const n=pt.nilai();pt.kunci();finish(n>=(s.contoh?60:50),'Tulisan (nilai '+n+')',s.tulis)}
+else if(t==='susun'){if(made.length<s.kata.length)return;finish(made.join('')===s.kata.join(''),made.join(' '),s.kata.join(' '))}
 else{const v=$('#a').value.trim();if(v)finish(s.jawaban.some(j=>norm(j)===norm(v)),v,s.jawaban[0])}});
 }
 function quiz(l,i,score,log=[]){
