@@ -111,15 +111,19 @@ el.querySelector('button').onclick=()=>{el.remove();home()};
 .peti-layar .hadiah{font-size:6rem}.hadiah img{width:180px;height:180px;object-fit:contain}`;document.head.append(css)})();
 
 // ===== ETALASE PROFIL (3 tempat pajangan, bisa dilihat orang lain) =====
+// semua barang yang bisa dipajang: dari Toko dan dari peti (limited)
+const LIMITED=HADIAH.map(h=>({...h,name:h.nama,info:'Hadiah dari peti misi',limited:true}));
+const labelLimited=x=>x.limited?'<span class="lim-w"><span class="limited">LIMITED</span></span>':'';
+const barangPunya=me=>[...ITEMS.filter(x=>(me.items||[]).includes(x.id)),...LIMITED.filter(x=>(me.koleksi||[]).includes(x.id))];
 function etalase(isi=[],punyaku){
-return`<div class="etalase"><b>✦ Etalase ✦</b><div>${[0,1,2].map(i=>{const x=HADIAH.find(h=>h.id===isi[i]),t=punyaku?'button':'span';
-return`<${t} class="rak"${punyaku?` data-rak="${i}"`:''}>${x?`${lihat(x)}<small>${x.nama}</small>`:punyaku?'＋<small>Pajang</small>':'<small>Kosong</small>'}</${t}>`}).join('')}</div></div>`;
+return`<div class="etalase"><b>✦ Etalase ✦</b><div>${[0,1,2].map(i=>{const x=[...ITEMS,...LIMITED].find(h=>h.id===isi[i]),t=punyaku?'button':'span';
+return`<${t} class="rak"${punyaku?` data-rak="${i}"`:''}>${x?`${art(x)}<small>${x.name}</small>${labelLimited(x)}`:punyaku?'＋<small>Pajang</small>':'<small>Kosong</small>'}</${t}>`}).join('')}</div></div>`;
 }
 function pasangEtalase(me){
 document.querySelectorAll('[data-rak]').forEach(r=>r.onclick=()=>{
-const i=+r.dataset.rak,punya=HADIAH.filter(x=>(me.koleksi||[]).includes(x.id)),el=document.createElement('div');
+const i=+r.dataset.rak,punya=barangPunya(me),el=document.createElement('div');
 el.className='peti-layar';
-el.innerHTML=`<div><h2>Pilih barang</h2>${punya.length?punya.map(x=>`<button data-id="${x.id}">${lihat(x)} ${x.nama}</button>`).join(''):'<p>Belum punya barang. Buka peti di menu Misi dulu.</p>'}<button data-id="">Kosongkan</button><button data-batal>Batal</button></div>`;
+el.innerHTML=`<div><h2>Pilih barang</h2>${punya.length?punya.map(x=>`<button data-id="${x.id}">${art(x)} ${x.name} ${labelLimited(x)}</button>`).join(''):'<p>Belum punya barang. Beli di Toko atau buka peti dari Misi.</p>'}<button data-id="">Kosongkan</button><button data-batal>Batal</button></div>`;
 document.body.append(el);
 el.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
 if(b.hasAttribute('data-batal'))return el.remove();
@@ -139,5 +143,10 @@ db.collection('board').doc(fa.currentUser.uid).update({pajang}).catch(()=>{});
 .etalase>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .etalase .rak{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:auto;min-width:0;min-height:88px;margin:0;padding:6px;font-size:2rem;background:#12143a;color:#f6f4ff;border:0;border-bottom:4px solid #d9a94a;border-radius:10px}
 .etalase small{font-size:.68rem}.etalase img{width:52px;height:52px;object-fit:contain}
-.peti-layar button[data-id] img{width:32px;height:32px;vertical-align:middle}`;document.head.append(css)})();
+.peti-layar button[data-id] .art{display:inline-block;width:32px;height:32px;margin:0 8px 0 0;vertical-align:middle}
+.etalase .rak .art{width:48px;height:48px;margin:0 auto}.etalase .rak .art.komet{width:36px;height:36px;margin:6px auto}
+.art.lim{font-style:normal;font-size:2rem;text-align:center;border-radius:0}.art.lim img{width:100%;height:100%;object-fit:contain}
+.limited{display:inline-block;margin-top:4px;padding:2px 8px;font-size:.6rem;font-weight:800;letter-spacing:.1em;line-height:1.5;color:#fff;text-shadow:0 1px 3px #000a;background:linear-gradient(110deg,#1747c9 35%,#a8e4ff 50%,#1747c9 65%) 0 0/250% 100%;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 50%,100% 100%,6px 100%,0 50%);animation:kilau 2.2s linear infinite}
+.lim-w{display:inline-block;filter:drop-shadow(0 0 5px #4fb4ff);animation:nyala-biru 1.6s ease-in-out infinite}
+@keyframes nyala-biru{50%{filter:drop-shadow(0 0 11px #7fd0ff)}}`;document.head.append(css)})();
 (()=>{const css=document.createElement('style');css.textContent='.gd-cara{margin-top:14px;padding:12px 14px;text-align:left;font-size:.85rem;line-height:1.45;background:#2a170ce6;border:1px solid #d9a94a;border-radius:12px}.gd-cara ol{margin:6px 0;padding-left:20px}';document.head.append(css)})();
