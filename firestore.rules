@@ -87,6 +87,17 @@ service cloud.firestore {
       // Setiap menambah materi di data.js, tambahkan juga id dan jumlah soalnya di sini.
       function lessonOk(k) {
         let max = {
+  // N5 Bab 5
+  'n5-bunpou-teiru':20,
+  'n5-bunpou-temo-ikenai':20,
+  'n5-bunpou-naide':20,
+  'n5-bunpou-nakute':20,
+  'n5-bunpou-takoto':20,
+  'n5-bunpou-hoshii':20,
+  'n5-kanji-tulis-17':10,
+  'n5-kanji-tulis-18':10,
+  'n5-kanji-tulis-19':10,
+  'n5-kanji-tulis-20':10,
   // Latihan Kana (kana.js)
   'kana-hira-1':10,
   'kana-hira-2':10,
