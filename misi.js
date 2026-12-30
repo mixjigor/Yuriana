@@ -66,9 +66,9 @@ document.head.append(css);
 // ===== PETI HADIAH (muncul kalau semua misi harian selesai) =====
 // Tambah barangmu di sini. Gambar ditaruh di folder hadiah/. Kalau gambarnya belum ada, emojinya yang tampil.
 const HADIAH=[
-{id:'pedang',nama:'pedang kekosongan',gambar:'hadia/pedang-kekosongan.png',emoji:'🗡️'},
-{id:'contoh2',nama:'Barang Contoh 2',gambar:'',emoji:'💎'},
-{id:'contoh3',nama:'Barang Contoh 3',gambar:'',emoji:'🌸'}];
+{id:'pedang',nama:'Pedang kekosongan',gambar:'hadia/pedang-kekosongan.png',emoji:'🗡️'},
+{id:'bingkai1',nama:'Bingkai kekosongan',gambar:'hadiah/bingkai-kekosongan.png',emoji:'♠️'},
+{id:'bingkai2',nama:'Bingkai kanji',gambar:'hadiah/bingkai-kanji.png',emoji:'🌸'}];
 const lihat=x=>x.gambar?`<img src="${x.gambar}" alt="" onerror="this.replaceWith('${x.emoji}')">`:x.emoji;
 const dibuka=(u,day)=>String(u.peti||'').startsWith(day+'#')?Number(u.peti.split('#')[1]):0;
 function isiPeti(me){
