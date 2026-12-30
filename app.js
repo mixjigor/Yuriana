@@ -228,7 +228,7 @@ html=`<div class="match"><div>${s.pasangan.map((p,n)=>`<button class="alt" data-
 else if(t==='susun'){ask=ask||'Buat kalimat: '+s.arti;q=s.arti;html=`<div class="made card"></div><div class="words">${mix(s.kata.map((w,n)=>[w,n])).map(([w,n])=>`<button class="alt" data-w="${n}">${esc(w)}</button>`).join('')}</div><button class="alt" id="r">Ulangi</button><button id="s">Jawab</button>`;}
 else if(t==='bs'){ask=ask||'Kalimat ini benar atau salah?';html='<button class="alt" data-b="1">Benar</button><button class="alt" data-b="0">Salah</button>';}
 else{ask=ask||'Jawab dengan mengetik';html='<textarea id="a" rows="3" autocapitalize="off"></textarea><button id="s">Jawab</button>';}
-view(`<p>Soal ${i+1}/${l.items.length}</p>${t==='cocok'||t==='susun'||t==='tulis'?'':`<div class="jp long">${esc(q)}</div>`}<p>${esc(ask)}</p>${html}<div id="f"></div><button class="alt" id="x">✕ Keluar latihan</button>`);
+view(`<p>Soal ${i+1}/${l.items.length}</p>${t==='cocok'||t==='susun'||t==='tulis'||!q?'':`<div class="jp long">${kosong(esc(q))}</div>`}<p${t==='cocok'||t==='susun'||t==='tulis'||!q?' class="soal"':' class="petunjuk"'}>${petunjuk(esc(ask))}</p>${html}<div id="f"></div><button class="alt" id="x">✕ Keluar latihan</button>`);
 on('#x',home);
 const all=v=>[...document.querySelectorAll(v)];let done=false,made=[],sel=null;const pair={};
 const finish=(ok,yours,right,head)=>{if(done)return;done=true;window.sfx?.(ok);
@@ -251,6 +251,8 @@ if(pt){if(!pt.ada())return;const n=pt.nilai();pt.kunci();finish(n>=(s.contoh?60:
 else if(t==='susun'){if(made.length<s.kata.length)return;finish(made.join('')===s.kata.join(''),made.join(' '),s.kata.join(' '))}
 else{const v=$('#a').value.trim();if(v)finish(s.jawaban.some(j=>norm(j)===norm(v)),v,s.jawaban[0])}});
 }
+const kosong=h=>h.replace(/＿+/g,'<span class="isi" aria-label="kosong">？</span>');
+const petunjuk=h=>h.replace(/\s*Artinya:\s*(.+)$/,'<b>$1</b>');
 function quiz(l,i,score,log=[]){
 if(i===l.items.length)return save(l,score,log);
 if(l.items[i][6]==='kana')return soalKana(l,i,score,log);
@@ -261,7 +263,7 @@ const type=!choices&&i%2;
 const right=choices?choices[0]:x[2];
 const opts=[...(choices||l.items.map(y=>y[2]))].sort(()=>Math.random()-.5);
 const ask=x[4]||(type?'Ketik romajinya (cara bacanya)':blank?'Partikel apa yang tepat?':'Apa artinya?');
-view(`<p>Soal ${i+1}/${l.items.length}</p><div class="jp">${x[0]}</div><p>${ask}</p>${type?'<input id="a" autocapitalize="off"><button id="s">Jawab</button>':opts.map(o=>`<button class="alt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}<div id="f"></div><button class="alt" id="x">✕ Keluar latihan</button>`);
+view(`<p>Soal ${i+1}/${l.items.length}</p><div class="jp">${kosong(x[0])}</div><p class="petunjuk">${petunjuk(ask)}</p>${type?'<input id="a" autocapitalize="off"><button id="s">Jawab</button>':opts.map(o=>`<button class="alt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}<div id="f"></div><button class="alt" id="x">✕ Keluar latihan</button>`);
 on('#x',home);
 let answered=false;
 const answer=(ok,yours)=>{if(answered)return;answered=true;window.sfx?.(ok);
