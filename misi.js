@@ -18,7 +18,8 @@ const m=misiHari(me),sisa=MISI.filter(x=>!m.done.includes(x.id));
 return`<div class="gd"><i class="gd-bendera kiri">⚔</i><i class="gd-bendera kanan">✦</i><i class="gd-lampu kiri"></i><i class="gd-lampu kanan"></i>
 <div class="gd-isi"><button class="gd-balik" data-tab="home">‹ Peta</button><h1>Serikat Yuriana</h1>
 <div class="gd-papan"><h2>PAPAN MISI</h2><div class="gd-grid">${sisa.length?sisa.map(x=>`<button class="gd-kertas" data-m="${x.id}"><b>${x.judul}</b><span></span><span></span><em>📜 Misi</em></button>`).join(''):'<p>Semua misi hari ini selesai! Misi baru dipasang besok.</p>'}</div></div>
-<p class="gd-info">Selesai ${m.done.length}/${MISI.length} · misi baru tiap jam 00.00 WIB</p><div class="gd-cara"><b>Cara dapat hadiah</b><ol><li>Ketuk kertas untuk melihat misinya.</li><li>Selesaikan latihan di Peta sampai misinya tercapai. Kertasnya akan hilang.</li><li>Setelah semua ${MISI.length} misi selesai, kamu dapat 1 peti. Ketuk 3 kali untuk dapat 1 barang acak.</li><li>Pajang barangmu di Etalase pada halaman Profil.</li></ol><small>Peti hari ini harus dibuka sebelum jam 00.00 WIB.</small></div>${isiPeti(me)}</div></div>`;
+<p class="gd-event">✦ EVENT ✦<br>Hadiah limited peti akan diubah setiap minggu.</p>
+<p class="gd-info">Selesai ${m.done.length}/${MISI.length} · misi baru tiap jam 00.00 WIB</p><div class="gd-cara"><b>Cara dapat hadiah</b><ol><li>Ketuk kertas untuk melihat misinya.</li><li>Selesaikan latihan di Peta sampai misinya tercapai. Kertasnya akan hilang.</li><li>Setelah semua ${MISI.length} misi selesai, kamu dapat 1 peti. Ketuk 3 kali untuk dapat hadiah acak: 150–300 koin atau 1 barang limited.</li><li>Pajang barangmu di Etalase pada halaman Profil.</li></ol><small>Peti hari ini harus dibuka sebelum jam 00.00 WIB.</small></div>${isiPeti(me)}</div></div>`;
 }
 function pasangMisi(me){
 const m=misiHari(me);
@@ -64,7 +65,9 @@ document.head.append(css);
 })();
 
 // ===== PETI HADIAH (muncul kalau semua misi harian selesai) =====
-// Tambah barangmu di sini. Gambar ditaruh di folder hadiah/. Kalau gambarnya belum ada, emojinya yang tampil.
+// Tambah barangmu di sini. Ganti event: JANGAN hapus barang lama (nanti hilang dari pemiliknya),
+// cukup tambahkan arsip:true supaya tidak keluar lagi dari peti.
+// Gambar ditaruh di folder hadiah/. Kalau gambarnya belum ada, emojinya yang tampil.
 const HADIAH=[
 {id:'pedang',nama:'Pedang kekosongan',gambar:'hadiah/pedang-kekosongan.png',emoji:'🗡️'},
 {id:'bingkai1',nama:'Bingkai kekosongan',gambar:'hadiah/bingkai-kekosongan.png',emoji:'♠️'},
@@ -78,6 +81,43 @@ const punya=(me.koleksi||[]).map(id=>HADIAH.find(x=>x.id===id)).filter(Boolean),
 return (bisaBuka(me)?'<button class="gd-peti"><i class="peti"></i><span>Buka peti hadiah</span></button>':sudahBuka(me,misiHari(me).day)?'<p class="gd-info">Peti hari ini sudah dibuka. Kembali besok!</p>':'')
 +(unik.length?`<p class="gd-info">Koleksimu: ${unik.map(x=>`<span class="gd-item" title="${x.nama}">${lihat(x)}×${punya.filter(y=>y===x).length}</span>`).join(' ')}</p>`:'');
 }
+// suara dibuat langsung di HP, tanpa file audio
+let ctxPeti;
+function audioPeti(){try{ctxPeti=ctxPeti||new(window.AudioContext||window.webkitAudioContext)();ctxPeti.resume();return ctxPeti}catch(e){return null}}
+function bising(ac,mulai,lama,keras,dari,ke){
+const buf=ac.createBuffer(1,Math.ceil(ac.sampleRate*lama),ac.sampleRate),d=buf.getChannelData(0);
+for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;
+f.type='lowpass';f.frequency.setValueAtTime(dari,mulai);f.frequency.exponentialRampToValueAtTime(ke,mulai+lama);
+g.gain.setValueAtTime(keras,mulai);g.gain.exponentialRampToValueAtTime(.001,mulai+lama);
+s.connect(f).connect(g).connect(ac.destination);s.start(mulai);
+}
+function nada(ac,tipe,dari,ke,mulai,lama,keras){
+const o=ac.createOscillator(),g=ac.createGain();o.type=tipe;
+o.frequency.setValueAtTime(dari,mulai);o.frequency.exponentialRampToValueAtTime(ke,mulai+lama);
+g.gain.setValueAtTime(keras,mulai);g.gain.exponentialRampToValueAtTime(.001,mulai+lama);
+o.connect(g).connect(ac.destination);o.start(mulai);o.stop(mulai+lama);
+}
+function suaraGetar(n){
+const ac=audioPeti();navigator.vibrate?.(60+n*60);if(!ac)return;
+for(let i=0;i<5+n*2;i++){const t=ac.currentTime+i*.055;bising(ac,t,.05,.15+n*.07,2500,500);nada(ac,'square',150+n*40,90,t,.04,.08)}
+}
+function suaraLedak(){
+const ac=audioPeti();navigator.vibrate?.([120,40,220]);if(!ac)return;const t=ac.currentTime;
+bising(ac,t,.9,.7,6000,100);nada(ac,'sine',160,35,t,.7,.8);
+[523,659,784,1047,1319].forEach((f,i)=>nada(ac,'triangle',f,f,t+.18+i*.08,.5,.18));
+}
+function ledakan(induk){
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const wadah=document.createElement('span');wadah.className='ledak';induk.append(wadah);
+const taruh=(kelas,gerak,opsi)=>{const i=document.createElement('i');i.className=kelas;wadah.append(i);i.animate(gerak,{fill:'forwards',...opsi});return i};
+taruh('kilat',[{opacity:1},{opacity:0}],{duration:450});
+taruh('cincin',[{transform:'scale(0)',opacity:1},{transform:'scale(9)',opacity:0}],{duration:700,easing:'ease-out'});
+const warna=['#ffd86b','#ff6a7a','#7fd0ff','#a77bff','#7dffb0','#fff'];
+for(let k=0;k<60;k++){const a=Math.random()*Math.PI*2,r=90+Math.random()*220,x=Math.cos(a)*r,y=Math.sin(a)*r;
+taruh('serpih',[{transform:'none',opacity:1},{transform:`translate(${x}px,${y}px) rotate(${r*3}deg)`,opacity:1,offset:.6},{transform:`translate(${x*1.15}px,${y+160}px) rotate(${r*5}deg)`,opacity:0}],{duration:1100+Math.random()*600,easing:'cubic-bezier(.15,.7,.4,1)'}).style.background=warna[k%warna.length]}
+setTimeout(()=>wadah.remove(),1900);
+}
 function bukaPeti(){
 const el=document.createElement('div');el.className='peti-layar';
 el.innerHTML='<div><i class="peti besar"></i><p role="status">Ketuk peti 3 kali</p></div>';
@@ -87,20 +127,27 @@ const getar=k=>peti.animate([0,-k,k,-k,k,0].map(d=>({transform:`translateX(${d}p
 getar(8);
 peti.onclick=async()=>{
 if(sibuk||n>=3)return;
-n++;getar(6+n*6);
+n++;getar(6+n*6);suaraGetar(n);
 if(n<3)return teks.textContent=`${3-n} kali lagi…`;
 sibuk=true;teks.textContent='Membuka…';
-const x=HADIAH[Math.random()*HADIAH.length|0];
+// 50% koin (150-300), 50% barang
+const koin=Math.random()<.5?150+Math.floor(Math.random()*151):0,isi=HADIAH.filter(h=>!h.arsip),x=koin?null:isi[Math.random()*isi.length|0];
 try{await db.runTransaction(async t=>{const u=(await t.get(userRef())).data(),m=misiHari(u);
 if(!bisaBuka(u))throw new Error('Peti belum bisa dibuka');
-t.update(userRef(),{peti:m.day,koleksi:[...(u.koleksi||[]),x.id]})});
-el.firstElementChild.innerHTML=`<div class="hadiah">${lihat(x)}</div><h2>${x.nama}</h2><button>Ambil</button>`;
+t.update(userRef(),koin?{peti:m.day,coins:(u.coins||0)+koin}:{peti:m.day,koleksi:[...(u.koleksi||[]),x.id]})});
+el.firstElementChild.innerHTML=`<div class="hadiah">${koin?'🪙':lihat(x)}</div><h2>${koin?'+'+koin+' Yuri Koin':x.nama}</h2>${koin?'':'<span class="lim-w"><span class="limited">LIMITED</span></span>'}<button>Ambil</button>`;
+suaraLedak();ledakan(el);
 el.querySelector('.hadiah').animate([{transform:'scale(0) translateY(60px)'},{transform:'scale(1.25)'},{transform:'none'}],{duration:600});
 }catch(e){el.firstElementChild.innerHTML=`<p>${e.message}</p><button>Tutup</button>`}
 el.querySelector('button').onclick=()=>{el.remove();home()};
 };
 }
 (()=>{const css=document.createElement('style');css.textContent=`
+.gd-event{margin:16px 0 0;padding:10px 12px;font-size:.85rem;font-weight:700;color:#dff3ff;background:#0d1f4ddd;border:1px solid #7fd0ff;border-radius:12px;box-shadow:0 0 12px #4fb4ff88}
+.ledak{position:fixed;inset:0;overflow:hidden;pointer-events:none}.ledak i{position:absolute;left:50%;top:42%}
+.ledak .kilat{inset:0;background:radial-gradient(circle at 50% 42%,#fff,#ffd86bcc 30%,#0000 70%)}
+.ledak .cincin{width:60px;height:60px;margin:-30px;border:5px solid #ffd86b;border-radius:50%}
+.ledak .serpih{width:9px;height:14px;border-radius:2px}
 .peti{display:block;position:relative;width:90px;height:66px;margin:0 auto;border-radius:22px 22px 8px 8px;border:4px solid #e8b84a;background:linear-gradient(#8a4f22 40%,#e8b84a 40% 48%,#6b3a17 48%);box-shadow:0 8px 16px #0008;cursor:pointer}
 .peti::after{content:'';position:absolute;left:50%;top:30%;width:16px;height:20px;margin-left:-8px;background:#ffd86b;border:2px solid #7a5200;border-radius:4px}
 .peti.besar{scale:1.8;margin:50px auto}
@@ -114,7 +161,7 @@ el.querySelector('button').onclick=()=>{el.remove();home()};
 // semua barang yang bisa dipajang: dari Toko dan dari peti (limited)
 const LIMITED=HADIAH.map(h=>({...h,name:h.nama,info:'Hadiah dari peti misi',limited:true}));
 const labelLimited=x=>x.limited?'<span class="lim-w"><span class="limited">LIMITED</span></span>':'';
-const barangPunya=me=>[...ITEMS.filter(x=>(me.items||[]).includes(x.id)),...LIMITED.filter(x=>(me.koleksi||[]).includes(x.id))];
+const barangPunya=me=>[...ITEMS.filter(x=>owned(me,x.id)),...LIMITED.filter(x=>isDev||(me.koleksi||[]).includes(x.id))];
 function etalase(isi=[],punyaku){
 return`<div class="etalase"><b>✦ Etalase ✦</b><div>${[0,1,2].map(i=>{const x=[...ITEMS,...LIMITED].find(h=>h.id===isi[i]),t=punyaku?'button':'span';
 return`<${t} class="rak"${punyaku?` data-rak="${i}"`:''}>${x?`${art(x)}<small>${x.name}</small>${labelLimited(x)}`:punyaku?'＋<small>Pajang</small>':'<small>Kosong</small>'}</${t}>`}).join('')}</div></div>`;
@@ -146,7 +193,8 @@ db.collection('board').doc(fa.currentUser.uid).update({pajang}).catch(()=>{});
 .peti-layar button[data-id] .art{display:inline-block;width:32px;height:32px;margin:0 8px 0 0;vertical-align:middle}
 .etalase .rak .art{width:48px;height:48px;margin:0 auto}.etalase .rak .art.komet{width:36px;height:36px;margin:6px auto}
 .art.lim{font-style:normal;font-size:2rem;text-align:center;border-radius:0}.art.lim img{width:100%;height:100%;object-fit:contain}
-.limited{display:inline-block;margin-top:4px;padding:2px 8px;font-size:.6rem;font-weight:800;letter-spacing:.1em;line-height:1.5;color:#fff;text-shadow:0 1px 3px #000a;background:linear-gradient(110deg,#1747c9 35%,#a8e4ff 50%,#1747c9 65%) 0 0/250% 100%;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 50%,100% 100%,6px 100%,0 50%);animation:kilau 2.2s linear infinite}
+.limited{display:inline-block;padding:1px 9px;font-size:.6rem;font-weight:800;letter-spacing:.18em;line-height:1.6;color:#dff6ff;text-shadow:0 0 6px #4fb4ff;border:2px solid transparent;border-radius:3px 12px;background:linear-gradient(#08153a,#102c6b) padding-box,linear-gradient(110deg,#1c63ff 35%,#e9fbff 50%,#1c63ff 65%) 0 0/250% 100% border-box;animation:kilau 2.2s linear infinite}
+.limited::before{content:'◆ ';font-size:.8em;color:#7fd0ff}
 .lim-w{display:inline-block;filter:drop-shadow(0 0 5px #4fb4ff);animation:nyala-biru 1.6s ease-in-out infinite}
 @keyframes nyala-biru{50%{filter:drop-shadow(0 0 11px #7fd0ff)}}`;document.head.append(css)})();
 (()=>{const css=document.createElement('style');css.textContent='.gd-cara{margin-top:14px;padding:12px 14px;text-align:left;font-size:.85rem;line-height:1.45;background:#2a170ce6;border:1px solid #d9a94a;border-radius:12px}.gd-cara ol{margin:6px 0;padding-left:20px}';document.head.append(css)})();
