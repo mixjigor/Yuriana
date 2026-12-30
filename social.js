@@ -33,7 +33,7 @@ const p=await player(o),f=o===uid()?null:(await ref(o).get()).data();
 if(me!==token)return;
 const b=(s,t)=>`<button data-s="${s}" data-o="${o}">${t}</button>`;
 const act=o===uid()?'':!f?b('add','➕ Tambah teman'):f.status==='ok'?b('chat','💬 Chat')+b('del','Hapus teman'):f.from===uid()?b('no','Batalkan permintaan'):b('yes','Terima pertemanan')+b('no','Tolak');
-box.querySelector('.msg').innerHTML=`<div class="prof">${avatar(p,'ava')}<h2>${esc(p.name)}</h2>${title(p)}<p>Level ${lvl(p.xp)} · ${p.xp} XP</p>${act}${status(p)}</div>`;
+box.querySelector('.msg').innerHTML=`<div class="prof">${avatar(p,'ava')}<h2>${esc(p.name)}</h2>${title(p)}<p>Level ${lvl(p.xp)} · ${p.xp} XP</p>${etalase(p.pajang,false)}${act}${status(p)}</div>`;
 }catch(e){fail(e)}
 }
 
