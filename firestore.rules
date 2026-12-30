@@ -58,7 +58,8 @@ service cloud.firestore {
         && request.auth.token.email_verified == true; }
       function valid() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['name','xp','streak','lastDay','best','history','photo','coins','cards','items','equip','title'])
+        return d.keys().hasOnly(['name','xp','streak','lastDay','best','history','photo','coins','cards','items','equip','title','misi'])
+          && d.get('misi',{}) is map
           && d.get('items',[]) is list
           && (d.get('equip','') == '' || d.get('items',[]).hasAny([d.get('equip','')]))
           && d.name is string && d.name.size() > 0 && d.name.size() <= 40
@@ -107,7 +108,13 @@ service cloud.firestore {
   'n5-bunpou-na-lampau':20,
   'n5-bunpou-mashou':20,
   'n5-bunpou-tai':20,
-  'n5-bunpou-te-kudasai':20
+  'n5-bunpou-te-kudasai':20,
+  'n5-bunpou-kara-alasan':20,
+  'n5-bunpou-ni-iku':20,
+  'n5-bunpou-dake-shika':20,
+  'n5-bunpou-goro-gurai':20,
+  'n5-bunpou-demo':20,
+  'n5-ujian-3':20
 };
         let n = request.resource.data;
         let old = resource.data.best.get(k, 0);
@@ -125,6 +132,22 @@ service cloud.firestore {
         return !request.resource.data.name.matches('(?s).*[\\p{So}\\x{1F3FB}-\\x{1F3FF}\\x{FE0F}\\x{200D}\\x{20E3}].*')
           || exists(/databases/$(database)/documents/admins/$(uid));
       }
+      // hadiah misi harian (samakan dengan MISI di misi.js)
+      function misiLama() {
+        let o = resource.data.get('misi',{});
+        return o.get('day','') == request.resource.data.get('misi',{}).get('day','') ? o.get('done',[]) : [];
+      }
+      function bonus() {
+        let add = request.resource.data.get('misi',{}).get('done',[]).removeAll(misiLama());
+        return (add.hasAny(['satu']) ? 10 : 0) + (add.hasAny(['tiga']) ? 30 : 0)
+          + (add.hasAny(['benar']) ? 20 : 0) + (add.hasAny(['sempurna']) ? 25 : 0);
+      }
+      function misiOk() {
+        let n = request.resource.data.get('misi',{});
+        let o = resource.data.get('misi',{});
+        return n == o || (n.day >= o.get('day','') && n.done.hasAll(misiLama())
+          && request.resource.data.history != resource.data.history);
+      }
       function changeOk() {
         let n = request.resource.data;
         let o = resource.data;
@@ -134,10 +157,10 @@ service cloud.firestore {
         let oi = o.get('items',[]);
         let ni = n.get('items',[]);
         let add = ni.removeAll(oi);
-        return bestOk() && ((n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
+        return bestOk() && misiOk() && ((n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
               && ni.hasAll(oi) && add.size() == 1
               && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':8000,'frame-casino':5000,'frame-yinyang':120000}[add[0]])
-          || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (dc == 0 || dc == dx))
+          || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (bonus() == 0 ? (dc == 0 || dc == dx) : dc == dx + bonus()))
           || (n.name == o.name && dx == 0 && dc == -100 && dk == 1)
           || (n.name != o.name && dx == 0 && dc == 0 && dk == -1))));
       }
