@@ -1,24 +1,24 @@
 // Misi harian + papan guild. Di-reset tiap ganti hari (WIB).
-// Kalau hadiah atau id misi diubah, samakan juga di firestore.rules (bonus()).
+// Hadiahnya barang: tiap misi selesai = 1 peti.
 const MISI=[
-{id:'satu',judul:'Petualang Pemula',isi:'Selesaikan 1 planet hari ini.',key:'n',target:1,koin:10},
-{id:'tiga',judul:'Penjelajah Semesta',isi:'Selesaikan 3 planet hari ini.',key:'n',target:3,koin:30},
-{id:'benar',judul:'Pemburu Jawaban',isi:'Kumpulkan 30 jawaban benar hari ini.',key:'benar',target:30,koin:20},
-{id:'sempurna',judul:'Tanpa Cela',isi:'Selesaikan 1 planet tanpa satu pun salah.',key:'sempurna',target:1,koin:25}];
+{id:'satu',judul:'Petualang Pemula',isi:'Selesaikan 1 planet hari ini.',key:'n',target:1},
+{id:'tiga',judul:'Penjelajah Semesta',isi:'Selesaikan 3 planet hari ini.',key:'n',target:3},
+{id:'benar',judul:'Pemburu Jawaban',isi:'Kumpulkan 30 jawaban benar hari ini.',key:'benar',target:30},
+{id:'sempurna',judul:'Tanpa Cela',isi:'Selesaikan 1 planet tanpa satu pun salah.',key:'sempurna',target:1}];
 const misiHari=me=>me.misi?.day===day(0)?me.misi:{day:day(0),n:0,benar:0,sempurna:0,done:[]};
 // dipanggil setiap satu latihan selesai
 function majuMisi(me,benar,total){
 const m=misiHari(me),baru={day:m.day,n:m.n+1,benar:m.benar+benar,sempurna:m.sempurna+(benar===total?1:0),done:[...m.done]};
 const beres=MISI.filter(x=>!baru.done.includes(x.id)&&baru[x.key]>=x.target);
 baru.done.push(...beres.map(x=>x.id));
-return{misi:baru,beres,bonus:beres.reduce((n,x)=>n+x.koin,0)};
+return{misi:baru,beres,bonus:0};
 }
 function papanMisi(me){
 const m=misiHari(me),sisa=MISI.filter(x=>!m.done.includes(x.id));
 return`<div class="gd"><i class="gd-bendera kiri">⚔</i><i class="gd-bendera kanan">✦</i><i class="gd-lampu kiri"></i><i class="gd-lampu kanan"></i>
 <div class="gd-isi"><button class="gd-balik" data-tab="home">‹ Peta</button><h1>Serikat Yuriana</h1>
-<div class="gd-papan"><h2>PAPAN MISI</h2><div class="gd-grid">${sisa.length?sisa.map(x=>`<button class="gd-kertas" data-m="${x.id}"><b>${x.judul}</b><span></span><span></span><em>🪙 ${x.koin}</em></button>`).join(''):'<p>Semua misi hari ini selesai! Kertas baru dipasang besok.</p>'}</div></div>
-<p class="gd-info">Selesai ${m.done.length}/${MISI.length} · misi baru tiap jam 00.00 WIB</p>${isiPeti(me)}</div></div>`;
+<div class="gd-papan"><h2>PAPAN MISI</h2><div class="gd-grid">${sisa.length?sisa.map(x=>`<button class="gd-kertas" data-m="${x.id}"><b>${x.judul}</b><span></span><span></span><em>🎁 1 peti</em></button>`).join(''):'<p>Semua misi hari ini selesai! Kertas baru dipasang besok.</p>'}</div></div>
+<p class="gd-info">Selesai ${m.done.length}/${MISI.length} · misi baru tiap jam 00.00 WIB</p><div class="gd-cara"><b>Cara dapat hadiah</b><ol><li>Ketuk kertas untuk melihat misinya.</li><li>Selesaikan latihan di Peta sampai misinya tercapai. Kertasnya akan hilang.</li><li>Tiap 1 misi selesai = 1 peti. Ketuk petinya 3 kali untuk dapat barang.</li><li>Pajang barangmu di Etalase pada halaman Profil.</li></ol><small>Peti hari ini harus dibuka sebelum jam 00.00 WIB.</small></div>${isiPeti(me)}</div></div>`;
 }
 function pasangMisi(me){
 const m=misiHari(me);
@@ -26,7 +26,7 @@ document.querySelectorAll('.gd-peti').forEach(b=>b.onclick=()=>bukaPeti(b));
 document.querySelectorAll('[data-m]').forEach(k=>k.onclick=()=>{
 const x=MISI.find(y=>y.id===k.dataset.m),ada=Math.min(m[x.key],x.target),el=document.createElement('div');
 el.className='gd-buka';
-el.innerHTML=`<div class="gd-besar" role="dialog"><h2>${x.judul}</h2><p>${x.isi}</p><progress max="${x.target}" value="${ada}"></progress><p>${ada} / ${x.target}</p><p><b>Hadiah: 🪙 ${x.koin} Yuri Koin</b></p><button>Tutup</button></div>`;
+el.innerHTML=`<div class="gd-besar" role="dialog"><h2>${x.judul}</h2><p>${x.isi}</p><progress max="${x.target}" value="${ada}"></progress><p>${ada} / ${x.target}</p><p><b>Hadiah: 🎁 1 peti berisi barang</b></p><button>Tutup</button></div>`;
 document.querySelector('.gd').append(el);
 const b=el.firstElementChild,a=k.getBoundingClientRect(),z=b.getBoundingClientRect();
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)b.animate([{transform:`translate(${a.left+a.width/2-z.left-z.width/2}px,${a.top+a.height/2-z.top-z.height/2}px) scale(${a.width/z.width}) rotate(-4deg)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.3,.5,1)'});
@@ -66,13 +66,14 @@ document.head.append(css);
 // ===== PETI HADIAH (muncul kalau semua misi harian selesai) =====
 // Tambah barangmu di sini. Gambar ditaruh di folder hadiah/. Kalau gambarnya belum ada, emojinya yang tampil.
 const HADIAH=[
-{id:'pedang',nama:'Pedang Kekosongan',gambar:'hadiah/pedang-kekosongan.png',emoji:'🗡️'},
+{id:'pedang',nama:'pedang kekosongan',gambar:'hadia/pedang-kekosongan.png',emoji:'🗡️'},
 {id:'contoh2',nama:'Barang Contoh 2',gambar:'',emoji:'💎'},
 {id:'contoh3',nama:'Barang Contoh 3',gambar:'',emoji:'🌸'}];
 const lihat=x=>x.gambar?`<img src="${x.gambar}" alt="" onerror="this.replaceWith('${x.emoji}')">`:x.emoji;
+const dibuka=(u,day)=>String(u.peti||'').startsWith(day+'#')?Number(u.peti.split('#')[1]):0;
 function isiPeti(me){
 const m=misiHari(me),punya=(me.koleksi||[]).map(id=>HADIAH.find(x=>x.id===id)).filter(Boolean);
-return (m.done.length>=MISI.length&&me.peti!==m.day?'<button class="gd-peti"><i class="peti"></i>Peti hadiah! Ketuk</button>':'')
+return (m.done.length>dibuka(me,m.day)?`<button class="gd-peti"><i class="peti"></i><span>Peti hadiah ×${m.done.length-dibuka(me,m.day)}</span></button>`:'')
 +(punya.length?`<p class="gd-info">Koleksimu: ${punya.map(x=>`<span class="gd-item" title="${x.nama}">${lihat(x)}</span>`).join(' ')}</p>`:'');
 }
 function bukaPeti(tombol){
@@ -88,12 +89,14 @@ n++;getar(6+n*6);
 if(n<3)return teks.textContent=`${3-n} kali lagi…`;
 sibuk=true;teks.textContent='Membuka…';
 const x=HADIAH[Math.random()*HADIAH.length|0];
+let sisa=0;
 try{await db.runTransaction(async t=>{const u=(await t.get(userRef())).data(),m=misiHari(u);
-if(u.peti===m.day)throw new Error('Peti hari ini sudah dibuka');
-t.update(userRef(),{peti:m.day,koleksi:[...(u.koleksi||[]),x.id]})});
+const k=dibuka(u,m.day)+1;if(k>m.done.length)throw new Error('Tidak ada peti lagi');
+sisa=m.done.length-k;
+t.update(userRef(),{peti:m.day+'#'+k,koleksi:[...(u.koleksi||[]),x.id]})});
 el.firstElementChild.innerHTML=`<div class="hadiah">${lihat(x)}</div><h2>${x.nama}</h2><button>Ambil</button>`;
 el.querySelector('.hadiah').animate([{transform:'scale(0) translateY(60px)'},{transform:'scale(1.25)'},{transform:'none'}],{duration:600});
-tombol.remove();
+if(sisa)tombol.querySelector('span').textContent=`Peti hadiah ×${sisa}`;else tombol.remove();
 }catch(e){el.firstElementChild.innerHTML=`<p>${e.message}</p><button>Tutup</button>`}
 el.querySelector('button').onclick=()=>el.remove();
 };
@@ -138,3 +141,4 @@ db.collection('board').doc(fa.currentUser.uid).update({pajang}).catch(()=>{});
 .etalase .rak{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:auto;min-width:0;min-height:88px;margin:0;padding:6px;font-size:2rem;background:#12143a;color:#f6f4ff;border:0;border-bottom:4px solid #d9a94a;border-radius:10px}
 .etalase small{font-size:.68rem}.etalase img{width:52px;height:52px;object-fit:contain}
 .peti-layar button[data-id] img{width:32px;height:32px;vertical-align:middle}`;document.head.append(css)})();
+(()=>{const css=document.createElement('style');css.textContent='.gd-cara{margin-top:14px;padding:12px 14px;text-align:left;font-size:.85rem;line-height:1.45;background:#2a170ce6;border:1px solid #d9a94a;border-radius:12px}.gd-cara ol{margin:6px 0;padding-left:20px}';document.head.append(css)})();
