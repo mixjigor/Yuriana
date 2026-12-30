@@ -57,15 +57,16 @@ service cloud.firestore {
     match /users/{uid} {
       function mine() { return request.auth != null && request.auth.uid == uid
         && request.auth.token.email_verified == true; }
+      function admin() { return exists(/databases/$(database)/documents/admins/$(uid)); }
       function valid() {
         let d = request.resource.data;
         return d.keys().hasOnly(['name','xp','streak','lastDay','best','history','photo','coins','cards','items','equip','title','misi','koleksi','peti','pajang'])
           && d.get('pajang',[]) is list && d.get('pajang',[]).size() <= 3
-          && d.get('pajang',[]).removeAll(d.get('koleksi',[])).removeAll(['']).size() == 0
+          && (d.get('pajang',[]).removeAll(d.get('koleksi',[])).removeAll(d.get('items',[])).removeAll(['']).size() == 0 || admin())
           && d.get('koleksi',[]) is list
           && d.get('misi',{}) is map
           && d.get('items',[]) is list
-          && (d.get('equip','') == '' || d.get('items',[]).hasAny([d.get('equip','')]))
+          && (d.get('equip','') == '' || d.get('items',[]).hasAny([d.get('equip','')]) || admin())
           && d.name is string && d.name.size() > 0 && d.name.size() <= 40
           && d.get('photo','') is string && d.get('photo','').size() < 100000
           && d.get('coins',0) is int && d.get('coins',0) >= 0
@@ -163,15 +164,17 @@ service cloud.firestore {
         return n == o || (n.day >= o.get('day','') && n.done.hasAll(misiLama())
           && request.resource.data.history != resource.data.history);
       }
-      // peti: sekali sehari, hanya kalau 4 misi hari itu selesai, tambah 1 barang
+      // peti: sekali sehari, hanya kalau 4 misi hari itu selesai; isinya 1 barang ATAU 150-300 koin
       function petiOk() {
         let n = request.resource.data;
         let o = resource.data;
         let lama = o.get('koleksi',[]);
         let baru = n.get('koleksi',[]);
+        let dc = n.get('coins',0) - o.get('coins',0);
         return (baru == lama && n.get('peti','') == o.get('peti',''))
           || (n.peti > o.get('peti','') && n.peti == n.misi.day && n.misi.done.size() >= 4
-            && baru.size() == lama.size() + 1 && baru[0:lama.size()] == lama);
+            && ((dc == 0 && baru.size() == lama.size() + 1 && baru == lama.concat([baru[lama.size()]]))
+              || (baru == lama && dc >= 150 && dc <= 300)));
       }
       function changeOk() {
         let n = request.resource.data;
@@ -185,7 +188,7 @@ service cloud.firestore {
         return bestOk() && misiOk() && petiOk() && ((n.name == o.name && dx == 0 && dk == 0 && ni.size() == oi.size() + 1
               && ni.hasAll(oi) && add.size() == 1
               && dc == -{'frame-emas':150,'frame-sakura':200,'frame-aurora':250,'planet':120,'komet':300,'frame-naga':8000,'frame-casino':5000,'frame-yinyang':120000}[add[0]])
-          || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (dc == 0 || dc == dx))
+          || (ni == oi && ((n.name == o.name && dk == 0 && dx >= 0 && dx <= 100 && (dc == 0 || dc == dx || (dx == 0 && n.get('peti','') != o.get('peti',''))))
           || (n.name == o.name && dx == 0 && dc == -100 && dk == 1)
           || (n.name != o.name && dx == 0 && dc == 0 && dk == -1))));
       }
