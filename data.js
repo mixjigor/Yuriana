@@ -2,7 +2,7 @@
 // Pilihan PERTAMA adalah jawaban yang benar.
 window.LESSONS=[];
 // Bab yang materinya SUDAH LENGKAP (baru dikasih ujian). Kalau Bab 2 sudah selesai, ubah jadi N5:[1,2]
-const SELESAI={N5:[1,2,3,4]};
+const SELESAI={N5:[1,2,3,4,5]};
 // ubah tulisan pendek di JSON jadi format lengkap (format panjang tetap bisa)
 const pendek=s=>{
 if(Array.isArray(s)){const[jp,...pilihan]=s;return{jp,pilihan,tanya:`Apa arti ${jp}?`,penjelasan:`${jp} = ${pilihan[0]}`}}
