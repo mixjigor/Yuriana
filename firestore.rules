@@ -114,7 +114,24 @@ service cloud.firestore {
   'n5-bunpou-dake-shika':20,
   'n5-bunpou-goro-gurai':20,
   'n5-bunpou-demo':20,
-  'n5-ujian-3':20
+  'n5-ujian-3':20,
+  'n5-kanji-tulis-1':10,
+  'n5-kanji-tulis-2':10,
+  'n5-kanji-tulis-3':10,
+  'n5-kanji-tulis-4':10,
+  'n5-kanji-tulis-5':10,
+  'n5-kanji-tulis-6':10,
+  'n5-kanji-tulis-7':10,
+  'n5-kanji-tulis-8':10,
+  'n5-kanji-tulis-9':10,
+  'n5-kanji-tulis-10':10,
+  'n5-kanji-tulis-11':10,
+  'n5-kanji-tulis-12':10,
+  'n5-kanji-tulis-13':10,
+  'n5-kanji-tulis-14':10,
+  'n5-kanji-tulis-15':10,
+  'n5-kanji-tulis-16':10,
+  'n5-ujian-4':20
 };
         let n = request.resource.data;
         let old = resource.data.best.get(k, 0);
