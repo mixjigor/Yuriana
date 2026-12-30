@@ -164,7 +164,8 @@ service cloud.firestore {
   'n5-kanji-tulis-14':10,
   'n5-kanji-tulis-15':10,
   'n5-kanji-tulis-16':10,
-  'n5-ujian-4':20
+  'n5-ujian-4':20,
+  'n5-ujian-5':20
 };
         let n = request.resource.data;
         let old = resource.data.best.get(k, 0);
