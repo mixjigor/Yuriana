@@ -97,7 +97,7 @@ catch(e){view(`<p>Gagal memuat: ${esc(e.message)}</p><button id="re">Coba lagi</
 try{const a=await db.collection('admins').doc(fa.currentUser.uid).get();isDev=a.exists;isPengurus=a.exists&&a.data().peran==='pengurus'}catch(e){isDev=isPengurus=false}
 // simpan gelar yang sedang tampil supaya ikut muncul di leaderboard; lepas gelar khusus dari akun biasa
 const gelarKini=isDev?titleId(me):['admin','pengurus'].includes(me.title)?'':me.title||'';
-if(gelarKini!==(me.title||'')){try{await userRef().update({title:gelarKini});me.title=gelarKini}catch(e){}}
+if(gelarKini!==(me.title||'')){try{await userRef().update({title:gelarKini});me.title=gelarKini}catch(e){alert('Gagal menyimpan gelar: '+e.message)}}
 render(me);
 }
 function avatar(me,cls){
