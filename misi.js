@@ -1,0 +1,63 @@
+// Misi harian + papan guild. Di-reset tiap ganti hari (WIB).
+// Kalau hadiah atau id misi diubah, samakan juga di firestore.rules (bonus()).
+const MISI=[
+{id:'satu',judul:'Petualang Pemula',isi:'Selesaikan 1 planet hari ini.',key:'n',target:1,koin:10},
+{id:'tiga',judul:'Penjelajah Semesta',isi:'Selesaikan 3 planet hari ini.',key:'n',target:3,koin:30},
+{id:'benar',judul:'Pemburu Jawaban',isi:'Kumpulkan 30 jawaban benar hari ini.',key:'benar',target:30,koin:20},
+{id:'sempurna',judul:'Tanpa Cela',isi:'Selesaikan 1 planet tanpa satu pun salah.',key:'sempurna',target:1,koin:25}];
+const misiHari=me=>me.misi?.day===day(0)?me.misi:{day:day(0),n:0,benar:0,sempurna:0,done:[]};
+// dipanggil setiap satu latihan selesai
+function majuMisi(me,benar,total){
+const m=misiHari(me),baru={day:m.day,n:m.n+1,benar:m.benar+benar,sempurna:m.sempurna+(benar===total?1:0),done:[...m.done]};
+const beres=MISI.filter(x=>!baru.done.includes(x.id)&&baru[x.key]>=x.target);
+baru.done.push(...beres.map(x=>x.id));
+return{misi:baru,beres,bonus:beres.reduce((n,x)=>n+x.koin,0)};
+}
+function papanMisi(me){
+const m=misiHari(me),sisa=MISI.filter(x=>!m.done.includes(x.id));
+return`<div class="gd"><i class="gd-bendera kiri">⚔</i><i class="gd-bendera kanan">✦</i><i class="gd-lampu kiri"></i><i class="gd-lampu kanan"></i>
+<div class="gd-isi"><button class="gd-balik" data-tab="home">‹ Peta</button><h1>Serikat Yuriana</h1>
+<div class="gd-papan"><h2>PAPAN MISI</h2><div class="gd-grid">${sisa.length?sisa.map(x=>`<button class="gd-kertas" data-m="${x.id}"><b>${x.judul}</b><span></span><span></span><em>🪙 ${x.koin}</em></button>`).join(''):'<p>Semua misi hari ini selesai! Kertas baru dipasang besok.</p>'}</div></div>
+<p class="gd-info">Selesai ${m.done.length}/${MISI.length} · misi baru tiap jam 00.00 WIB</p></div></div>`;
+}
+function pasangMisi(me){
+const m=misiHari(me);
+document.querySelectorAll('[data-m]').forEach(k=>k.onclick=()=>{
+const x=MISI.find(y=>y.id===k.dataset.m),ada=Math.min(m[x.key],x.target),el=document.createElement('div');
+el.className='gd-buka';
+el.innerHTML=`<div class="gd-besar" role="dialog"><h2>${x.judul}</h2><p>${x.isi}</p><progress max="${x.target}" value="${ada}"></progress><p>${ada} / ${x.target}</p><p><b>Hadiah: 🪙 ${x.koin} Yuri Koin</b></p><button>Tutup</button></div>`;
+document.querySelector('.gd').append(el);
+const b=el.firstElementChild,a=k.getBoundingClientRect(),z=b.getBoundingClientRect();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)b.animate([{transform:`translate(${a.left+a.width/2-z.left-z.width/2}px,${a.top+a.height/2-z.top-z.height/2}px) scale(${a.width/z.width}) rotate(-4deg)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.3,.5,1)'});
+el.onclick=e=>{if(e.target===el||e.target.tagName==='BUTTON')el.remove()};
+});
+}
+(()=>{
+const css=document.createElement('style');
+css.textContent=`
+.gd{position:fixed;inset:0;z-index:20;overflow:hidden auto;color:#fbe9c6;text-align:center;background:linear-gradient(#0000 76%,#1c1009 76% 77%,#0000 77%),radial-gradient(ellipse at 50% 35%,#ffb45a30,#0000 60%),repeating-linear-gradient(90deg,#4a2c19 0 54px,#2a170c 54px 58px,#553420 58px 112px,#2a170c 112px 116px)}
+.gd-isi{position:relative;max-width:440px;margin:0 auto;padding:16px 18px 28px}
+.gd h1{margin:18px 40px 16px;font-family:Georgia,serif;font-size:1.5rem;text-shadow:0 2px 0 #000}
+.gd .gd-balik{display:block;width:auto;margin:0;padding:8px 14px;background:#2a170ccc;border:1px solid #d9a94a;border-radius:10px;color:#fbe9c6}
+.gd-papan{position:relative;padding:14px 14px 20px;border:12px solid #6b3f1f;border-radius:14px;background:radial-gradient(#0003 1px,#0000 2px) 0 0/9px 9px,#a9743f;box-shadow:0 0 0 3px #d9a94a,0 14px 30px #000a,inset 0 0 26px #0007}
+.gd-papan h2{display:inline-block;margin:0 0 16px;padding:4px 18px;font-size:1rem;letter-spacing:.15em;background:#4a2710;border:2px solid #d9a94a;border-radius:6px}
+.gd-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.gd-grid p{grid-column:1/-1;padding:30px 6px;color:#2b1606;font-weight:700}
+.gd .gd-kertas{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;min-height:134px;margin:0;padding:22px 8px 10px;background:#f3e2b8;color:#3b220c;border:0;border-radius:3px;box-shadow:2px 5px 8px #0007;font-family:Georgia,serif;rotate:-3deg}
+.gd .gd-kertas:nth-child(even){rotate:2.5deg}
+.gd-kertas::before{content:'';position:absolute;top:6px;left:50%;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#a5151f 70%);box-shadow:1px 3px 3px #0006}
+.gd-kertas span{display:block;width:70%;height:3px;background:#3b220c33}
+.gd-kertas em{margin-top:auto;font-style:normal;font-weight:700}
+.gd-info{font-size:.8rem;margin-top:18px;text-shadow:0 1px 2px #000}
+.gd-buka{position:fixed;inset:0;z-index:2;display:grid;place-items:center;padding:24px;background:#0009}
+.gd-besar{width:100%;max-width:320px;padding:26px 22px;background:radial-gradient(#fbefce,#e8cf98);color:#3b220c;border-radius:6px;box-shadow:0 20px 40px #000b;font-family:Georgia,serif}
+.gd-besar progress{width:100%}
+.gd .gd-besar button{background:#6b3f1f;color:#fbe9c6}
+.gd-bendera{position:absolute;top:0;width:38px;height:120px;padding-top:40px;font-style:normal;font-size:1.2rem;color:#ffd36b;background:#8e1f2c;border-inline:3px solid #d9a94a;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.gd-bendera.kiri{left:6px;top:64px}.gd-bendera.kanan{right:6px;top:64px;background:#1f3a7a}
+.gd-lampu{position:absolute;top:18px;right:28px;width:16px;height:22px;border-radius:6px;background:#ffcf6b;box-shadow:0 0 30px 14px #ffa83a66}
+.gd-lampu.kiri{display:none}
+.gd-bendera+.gd-bendera~.gd-isi{padding-inline:48px}
+@media(max-width:420px){.gd-grid{gap:16px 10px}.gd-bendera{width:30px}.gd-bendera+.gd-bendera~.gd-isi{padding-inline:38px}}`;
+document.head.append(css);
+})();
