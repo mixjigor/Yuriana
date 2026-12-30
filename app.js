@@ -95,8 +95,9 @@ let me;
 try{const d=await userRef().get();if(d.exists)me=d.data();else{me=fresh((fa.currentUser.displayName||'').replace(EMOJI,'').trim().slice(0,40)||'Pelajar');await userRef().set(me)}}
 catch(e){view(`<p>Gagal memuat: ${esc(e.message)}</p><button id="re">Coba lagi</button>`);return on('#re',home)}
 try{const a=await db.collection('admins').doc(fa.currentUser.uid).get();isDev=a.exists;isPengurus=a.exists&&a.data().peran==='pengurus'}catch(e){isDev=isPengurus=false}
-// gelar Admin hanya untuk admin: lepas kalau masih menempel di akun lain
-if(me.title==='admin'&&!(isDev&&!isPengurus)){try{await userRef().update({title:''});me.title=''}catch(e){}}
+// simpan gelar yang sedang tampil supaya ikut muncul di leaderboard; lepas gelar khusus dari akun biasa
+const gelarKini=isDev?titleId(me):['admin','pengurus'].includes(me.title)?'':me.title||'';
+if(gelarKini!==(me.title||'')){try{await userRef().update({title:gelarKini});me.title=gelarKini}catch(e){}}
 render(me);
 }
 function avatar(me,cls){
@@ -195,7 +196,7 @@ if(tab==='set'){
 if(me.cards>0)on('#sn',async()=>{const name=$('#nm').value.trim();if(!name||name===me.name)return alert('Isi nickname baru yang berbeda.');if(!isDev&&adaEmoji(name))return alert('Nickname tidak boleh pakai emoji.');try{await userRef().update({name,cards:me.cards-1});home()}catch(e){alert(e.message)}});
 on('#gl',()=>{
 const used=titleId(me),m=document.createElement('div');m.className='modal';
-m.innerHTML=`<div class="scroll"><h2>Gelar</h2><div class="titles">${TITLES.filter(t=>t[0]!=='admin'||canUse(me,t)).map(t=>{const ok=canUse(me,t);return`<button class="tile ${t[0]===used?'used':''} ${ok?'':'lock'}" data-g="${t[0]}" ${ok?'':'disabled'}>${gelarTag(t[0])}<small>${t[0]===used?'Dipakai':ok?'Pakai':t[0]==='pengurus'?'Khusus Pengurus':'Terbuka di Lv '+t[2]}</small></button>`}).join('')}</div><button class="alt no2">Tutup</button></div>`;
+m.innerHTML=`<div class="scroll"><h2>Gelar</h2><div class="titles">${TITLES.filter(t=>!['admin','pengurus'].includes(t[0])||canUse(me,t)).map(t=>{const ok=canUse(me,t);return`<button class="tile ${t[0]===used?'used':''} ${ok?'':'lock'}" data-g="${t[0]}" ${ok?'':'disabled'}>${gelarTag(t[0])}<small>${t[0]===used?'Dipakai':ok?'Pakai':t[0]==='pengurus'?'Khusus Pengurus':'Terbuka di Lv '+t[2]}</small></button>`}).join('')}</div><button class="alt no2">Tutup</button></div>`;
 app.append(m);
 m.querySelector('.no2').onclick=()=>m.remove();
 m.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{try{await userRef().update({title:b.dataset.g});home()}catch(e){alert(e.message)}});
