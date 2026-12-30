@@ -33,7 +33,13 @@ let bag='inv',kana='hira';
 // baris gojuon: romaji dipisah spasi, '-' = kotak kosong
 const KANA_R=['a i u e o','ka ki ku ke ko','sa shi su se so','ta chi tsu te to','na ni nu ne no','ha hi fu he ho','ma mi mu me mo','ya - yu - yo','ra ri ru re ro','wa - - - wo','n - - - -'];
 const KANA={hira:['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や-ゆ-よ','らりるれろ','わ---を','ん----'],kata:['アイウエオ','カキクケコ','サシスセソ','タチツテト','ナニヌネノ','ハヒフヘホ','マミムメモ','ヤ-ユ-ヨ','ラリルレロ','ワ---ヲ','ン----']};
-const kanaTable=k=>`<table class="kana">${KANA[k].map((row,i)=>{const r=KANA_R[i].split(' ');return`<tr>${[...row].map((c,j)=>c==='-'?'<td class="empty"></td>':`<td><b lang="ja">${c}</b><small>${r[j]}</small></td>`).join('')}</tr>`}).join('')}</table>`;
+// dakuon (゛) dan handakuon (゜)
+const DAKU_R=['ga gi gu ge go','za ji zu ze zo','da ji zu de do','ba bi bu be bo','pa pi pu pe po'];
+const DAKU={hira:['がぎぐげご','ざじずぜぞ','だぢづでど','ばびぶべぼ','ぱぴぷぺぽ'],kata:['ガギグゲゴ','ザジズゼゾ','ダヂヅデド','バビブベボ','パピプペポ']};
+// huruf -> romaji
+const ROMAJI={};
+[[KANA,KANA_R],[DAKU,DAKU_R]].forEach(([set,rom])=>Object.values(set).forEach(rows=>rows.forEach((row,i)=>{const r=rom[i].split(' ');[...row].forEach((c,j)=>{if(c!=='-')ROMAJI[c]=r[j]})})));
+const kanaTable=rows=>`<table class="kana">${rows.map(row=>`<tr>${[...row].map(c=>c==='-'?'<td class="empty"></td>':`<td><button data-say="${c}" aria-label="Dengarkan ${ROMAJI[c]}"><b lang="ja">${c}</b><small>${ROMAJI[c]}</small></button></td>`).join('')}</tr>`).join('')}</table>`;
 const EMOJI=/[\p{So}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu;
 const adaEmoji=s=>s.search(EMOJI)>=0;
 const ITEMS=[
@@ -123,7 +129,7 @@ const locked=l=>{if(isDev)return false;const g=LESSONS.filter(x=>x.level===l.lev
 const main=LESSONS.filter(l=>l.level!=='Kerja'),job=LESSONS.filter(l=>l.level==='Kerja');
 const done=LESSONS.filter(passed).length,next=LESSONS.find(l=>!passed(l)&&!locked(l))||LESSONS[0];
 const streak=me.lastDay>=day(1)?me.streak:0;
-const title=id=>esc(LESSONS.find(l=>l.id===id)?.title||id);
+const title=id=>esc([...LESSONS,...latihanKana()].find(l=>l.id===id)?.title||id);
 const rows=list=>list.length?list.map(l=>`<button class="row" data-id="${l.id}"><span>${esc(l.title)}<small>${l.items.length} soal</small></span><b>${passed(l)?'✓':locked(l)?'Terkunci':'›'}</b></button>`).join(''):'<div class="card">Materi level ini sedang disiapkan.</div>';
 const pages={
 home:()=>{const cur=main.find(l=>l.level===level&&!passed(l));
@@ -150,7 +156,7 @@ bag:()=>{const mine=barangPunya(me),all=[{id:'rename',name:'Rename Card'},...ITE
 return`<h1>Tas</h1><div class="chips">${[['inv','Inventory'],['index','Index']].map(x=>`<button data-bag="${x[0]}" class="${bag===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`+(bag==='inv'?
 (mine.length||me.cards>0?`<div class="book inv">${(me.cards>0?[{id:'rename',name:'Rename Card x'+me.cards}]:[]).concat(mine).map(t=>`<button class="tile ${me.equip===t.id?'used':''}" data-item="${t.id}">${art(t)}<small>${t.name}</small>${labelLimited(t)}</button>`).join('')}</div>`:'<div class="card">Belum ada barang. Beli di Toko.</div>')
 :`<p class="sub">Terkumpul ${all.filter(got).length}/${all.length}</p><div class="book">${all.map(t=>`<div class="card ${got(t)?'':'none'}">${art(t)}<small>${got(t)?t.name:'???'}</small>${labelLimited(t)}</div>`).join('')}</div>`)},
-kana:()=>`<h1>Tabel Kana</h1><button id="tl">✍️ Latihan Menulis</button><div class="chips">${[['hira','Hiragana'],['kata','Katakana']].map(x=>`<button data-kana="${x[0]}" class="${kana===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>${kanaTable(kana)}`,
+kana:()=>halamanKana(me),
 job:()=>`<h1>Kerja di Jepang</h1><p class="sub">Ungkapan untuk bekerja di restoran</p>${rows(job)}`,
 set:()=>`<button class="alt back" data-tab="me">‹ Profil</button><h1>Pengaturan</h1><div class="card"><small>Nickname</small><h2>${esc(me.name)}</h2>${me.cards>0?`<input id="nm" maxlength="20" placeholder="Nickname baru">${isDev?'':'<small>⚠️ Nickname tidak boleh pakai emoji.</small>'}<button id="sn">Pakai Rename Card (${me.cards})</button>`:`<small>Butuh Rename Card dari Toko untuk mengganti.</small>`}</div><div class="card"><h2>Gelar</h2><p>Dipakai: ${badge(me)}</p><button class="alt" id="gl">Lihat semua gelar</button></div><button id="out" class="alt">Keluar</button>`,
 me:()=>`<div class="head"><h1>Profil</h1><button class="gear" data-tab="set" aria-label="Pengaturan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button></div>${etalase(me.pajang,true)}<div class="center">${badge(me)}<br>${lvBadge(me.xp)}<progress max="${xpFor(lvl(me.xp)+1)-xpFor(lvl(me.xp))}" value="${me.xp-xpFor(lvl(me.xp))}"></progress><small>${xpFor(lvl(me.xp)+1)-me.xp} XP lagi ke Lv ${lvl(me.xp)+1}</small><button class="alt" id="tiers">Lihat semua tingkat</button></div><div class="center">${avatar(me,'ava lg')}<label class="pick">Ganti foto<input id="ph" type="file" accept="image/*" hidden></label></div>${isDev?'<div class="card dev"><b>Developer</b><br><small>Akun ini terdaftar sebagai developer.</small></div>':''}<div class="card"><small>ID akun (UID)</small><p class="uid">${esc(fa.currentUser.uid)}</p></div><div class="card"><h2>Status Pemain</h2>${(()=>{const lv=lvl(me.xp),c=me.history.reduce((n,r)=>n+r.correct,0),t=me.history.reduce((n,r)=>n+r.total,0);return[['Pangkat',TIERS[tierOf(lv)][0]],['Level',lv],['Total XP',me.xp],['Yuri Koin',me.coins||0],['Streak',streak+' hari'],['Materi lulus',done+'/'+LESSONS.length],['Akurasi 20 latihan terakhir',t?Math.round(c/t*100)+'%':'belum ada']].map(x=>`<p class="stat"><span>${x[0]}</span><b>${x[1]}</b></p>`).join('')})()}</div>
@@ -165,7 +171,7 @@ each('[data-tab]',d=>{tab=d.tab;render(me)});
 each('.lbtn',()=>openBoard(me));
 each('.cog',()=>{const d=$('.drop');d.hidden=!d.hidden});
 syncBoard(me);
-if(tab==='kana')on('#tl',()=>bukaTulis());
+if(tab==='kana'){on('#tl',()=>bukaTulis());pasangKana()}
 if(tab==='misi')pasangMisi(me);
 if(tab==='me')pasangEtalase(me);
 each('[data-lv]',d=>{level=d.lv||null;bab=null;render(me)});
@@ -247,6 +253,7 @@ else{const v=$('#a').value.trim();if(v)finish(s.jawaban.some(j=>norm(j)===norm(v
 }
 function quiz(l,i,score,log=[]){
 if(i===l.items.length)return save(l,score,log);
+if(l.items[i][6]==='kana')return soalKana(l,i,score,log);
 if(l.items[i][6])return special(l,i,score,log);
 const x=l.items[i],blank=x[0].includes('＿');
 const choices=x[5]||(blank?(x[1]==='wa'?['は (wa)','が (ga)']:['が (ga)','は (wa)']):null);

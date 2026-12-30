@@ -1,8 +1,8 @@
 // Latihan menulis kana (bebas) dan papan tulis untuk soal kanji: jiplak huruf samar pakai jari.
 (()=>{
 const SET={
-hira:['Hiragana',[...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん']],
-kata:['Katakana',[...'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン']]};
+hira:['Hiragana',[...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ']],
+kata:['Katakana',[...'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポ']]};
 const css=document.createElement('style');
 css.textContent=`
 .tl{position:fixed;inset:0;z-index:25;overflow:hidden auto;background:#12143a;color:#f6f4ff;text-align:center;padding:14px}
@@ -11,7 +11,8 @@ css.textContent=`
 .tl .baris button{flex:1;min-width:0;margin:0;padding:10px 4px}
 .tl button.off{opacity:.55}
 .tl canvas{display:block;width:100%;max-width:340px;aspect-ratio:1;margin:0 auto;background:#fffaf0;border-radius:18px;touch-action:none}
-.tl .hasil{min-height:1.5em;margin:8px 0;font-weight:700}`;
+.tl .hasil{min-height:1.5em;margin:8px 0;font-weight:700}
+.tl .suara{width:auto;margin:0 0 10px;padding:8px 18px}`;
 document.head.append(css);
 // papan tulis untuk soal. contoh=false: ditulis dari ingatan, posisi dan ukuran disamakan dulu
 window.papanTulis=(c,huruf,contoh)=>{
@@ -42,7 +43,7 @@ window.bukaTulis=()=>{
 let jenis='hira',i=0,contoh=true,coret=[],aktif=null;
 const el=document.createElement('div');el.className='tl';
 el.innerHTML=`<div><div class="baris">${Object.entries(SET).map(([k,v])=>`<button data-j="${k}">${v[0]}</button>`).join('')}</div>
-<p class="huruf"></p><canvas width="300" height="300"></canvas><p class="hasil" role="status"></p>
+<p class="huruf"></p><button class="suara">🔊 Dengarkan</button><canvas width="300" height="300"></canvas><p class="hasil" role="status"></p>
 <div class="baris"><button data-a="hapus">Hapus</button><button data-a="contoh"></button><button data-a="cek">Cek</button></div>
 <div class="baris"><button data-a="prev">‹ Sebelum</button><button data-a="next">Lanjut ›</button></div>
 <div class="baris"><button data-a="tutup">✕ Tutup</button></div></div>`;
@@ -58,7 +59,8 @@ g.strokeStyle='#d8cbb0';g.lineWidth=1;g.setLineDash([6,6]);g.beginPath();g.moveT
 if(contoh){g.fillStyle='#00000026';tulisHuruf(g)}
 g.strokeStyle='#1c1a48';garis(g)};
 const tampil=()=>{
-el.querySelector('.huruf').textContent=`${huruf()} · ${i+1}/${SET[jenis][1].length}`;
+el.querySelector('.huruf').textContent=`${huruf()} (${ROMAJI[huruf()]}) · ${i+1}/${SET[jenis][1].length}`;
+el.querySelector('.suara').dataset.say=huruf();
 el.querySelector('[data-a=contoh]').textContent=contoh?'Sembunyikan':'Contoh';
 el.querySelectorAll('[data-j]').forEach(b=>b.classList.toggle('off',b.dataset.j!==jenis));
 hasil.textContent='';gambar()};
@@ -77,7 +79,8 @@ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);aktif=[titik(e)];coret.push
 c.onpointermove=e=>{if(aktif){aktif.push(titik(e));gambar()}};
 c.onpointerup=c.onpointercancel=()=>{aktif=null};
 el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-const {j,a}=b.dataset,n=SET[jenis][1].length;
+const {j,a,say}=b.dataset,n=SET[jenis][1].length;
+if(say)return;
 if(a==='tutup')return el.remove();
 if(a==='cek')return cek();
 if(a==='contoh'){contoh=!contoh;return tampil()}

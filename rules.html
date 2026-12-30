@@ -27,6 +27,8 @@ const u=`${lv}-ujian-${m.bab}`;babs[u]=(babs[u]||0)+m.soal.length;
 }catch(e){warn.push(path+': '+e.message)}
 }
 for(const[u,n]of Object.entries(babs))list.push(`  '${u}':${Math.min(n,20)}`);
+// latihan kana (kana.js) tidak ada di folder data
+for(const j of['hira','kata'])[10,10,10,8,8,10,15].forEach((m,n)=>list.push(`  'kana-${j}-${n+1}':${m}`));
 const out=document.querySelector('#out');
 out.value='let max = {\n'+list.join(',\n')+'\n};';
 document.querySelector('#info').textContent=list.length+' materi ditemukan.'+(warn.length?'\n⚠️ '+warn.join('\n⚠️ '):'');

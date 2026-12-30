@@ -367,3 +367,14 @@ body.lesson .paper p.contoh{margin-top:-32px}
 
 /* jarak supaya bingkai tidak menutupi nama di podium 2 dan 3 */
 .s2 .who .avw,.s3 .who .avw{margin-bottom:18px}
+
+/* Kana: huruf bisa diketuk untuk dengar suaranya */
+.kana button{margin:0;padding:8px 0;border:0;border-radius:10px;background:none;color:inherit;font-weight:400}
+.kana button:active{background:#f3cf8555}
+.kana td{padding:0}
+.latihan{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.latihan button{margin:0;background:#262955eb;color:#f6f4ff;border:1px solid #ffffff33}
+.latihan button.done{border-color:#f3cf85}
+.latihan small{display:block;font-weight:400}
+body.lesson .pilihan{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body.lesson .pilihan button{font-size:1.6rem}
