@@ -24,9 +24,9 @@ const adminPill=text=>`<span class="lvp glow" style="--a:#8a1020;--b:#ff6a7a"><i
 let adminOn=false;
 const lvBadge=xp=>adminOn?adminPill('Lv '+lvl(xp)):pill(tierOf(lvl(xp)),'Lv '+lvl(xp));
 // [id, nama, level minimal]
-const TITLES=[['admin','Admin',0],['member','Member',1],['t100','Pengembara',100],['t500','Kesatria Bintang',500],['t1000','Penakluk Nebula',1000],['t1500','Penguasa Galaksi',1500],['t2000','Absolute Human',2000]];
-const canUse=(me,t)=>t[0]==='admin'?isDev:lvl(me.xp)>=t[2];
-const titleId=me=>{const t=TITLES.find(x=>x[0]===me.title);return t&&canUse(me,t)?t[0]:isDev?'admin':'member'};
+const TITLES=[['admin','Admin',0],['pengurus','Pengurus',0],['member','Member',1],['t100','Pengembara',100],['t500','Kesatria Bintang',500],['t1000','Penakluk Nebula',1000],['t1500','Penguasa Galaksi',1500],['t2000','Absolute Human',2000]];
+const canUse=(me,t)=>t[0]==='admin'?isDev&&!isPengurus:t[0]==='pengurus'?isDev:lvl(me.xp)>=t[2];
+const titleId=me=>{const t=TITLES.find(x=>x[0]===me.title);return t&&canUse(me,t)?t[0]:isPengurus?'pengurus':isDev?'admin':'member'};
 const gelarTag=id=>`<span class="gw ${id}"><span class="gelar">${TITLES.find(t=>t[0]===id)[1].toUpperCase()}</span></span>`;
 const badge=me=>gelarTag(titleId(me));
 let bag='inv',kana='hira';
@@ -60,7 +60,7 @@ on('#in',()=>{const v=val();if(!check(v))return auth('Isi email dan password min
 on('#up',()=>{const v=val(),name=$('#nm').value.trim();if(!check(v)||!name)return auth('Isi nama, email, dan password minimal 8 karakter.');if(adaEmoji(name))return auth('Nickname tidak boleh pakai emoji.');run(async()=>{signingUp=true;try{await fa.createUserWithEmailAndPassword(v.email,v.password);await fa.currentUser.updateProfile({displayName:name});await fa.currentUser.sendEmailVerification()}finally{signingUp=false}verify()})});
 on('#rs',()=>run(async()=>{await fa.sendPasswordResetEmail(val().email);auth('Jika email terdaftar, link reset sudah dikirim.')}));
 }
-let tab='home',level=null,bab=null,isDev=false,board=null,synced='';
+let tab='home',level=null,bab=null,isDev=false,isPengurus=false,board=null,synced='';
 // salinan data publik pemain untuk leaderboard
 function syncBoard(me){
 const d={name:me.name,xp:me.xp,photo:me.photo||'',equip:me.equip||'',title:me.title||'',pajang:me.pajang||[]},rec=me.history,c=rec.reduce((n,r)=>n+r.correct,0),t=rec.reduce((n,r)=>n+r.total,0),full={...d,coins:me.coins||0,streak:me.streak||0,lastDay:me.lastDay||'',done:LESSONS.filter(l=>(me.best[l.id]||0)/l.items.length>=.8).length,acc:t?Math.round(c/t*100):-1},key=fa.currentUser.uid+JSON.stringify(full);
@@ -94,7 +94,9 @@ view('<div class="dots" role="status" aria-label="Memuat"><i></i><i></i><i></i><
 let me;
 try{const d=await userRef().get();if(d.exists)me=d.data();else{me=fresh((fa.currentUser.displayName||'').replace(EMOJI,'').trim().slice(0,40)||'Pelajar');await userRef().set(me)}}
 catch(e){view(`<p>Gagal memuat: ${esc(e.message)}</p><button id="re">Coba lagi</button>`);return on('#re',home)}
-try{isDev=(await db.collection('admins').doc(fa.currentUser.uid).get()).exists}catch(e){isDev=false}
+try{const a=await db.collection('admins').doc(fa.currentUser.uid).get();isDev=a.exists;isPengurus=a.exists&&a.data().peran==='pengurus'}catch(e){isDev=isPengurus=false}
+// gelar Admin hanya untuk admin: lepas kalau masih menempel di akun lain
+if(me.title==='admin'&&!(isDev&&!isPengurus)){try{await userRef().update({title:''});me.title=''}catch(e){}}
 render(me);
 }
 function avatar(me,cls){
@@ -193,7 +195,7 @@ if(tab==='set'){
 if(me.cards>0)on('#sn',async()=>{const name=$('#nm').value.trim();if(!name||name===me.name)return alert('Isi nickname baru yang berbeda.');if(!isDev&&adaEmoji(name))return alert('Nickname tidak boleh pakai emoji.');try{await userRef().update({name,cards:me.cards-1});home()}catch(e){alert(e.message)}});
 on('#gl',()=>{
 const used=titleId(me),m=document.createElement('div');m.className='modal';
-m.innerHTML=`<div class="scroll"><h2>Gelar</h2><div class="titles">${TITLES.map(t=>{const ok=canUse(me,t);return`<button class="tile ${t[0]===used?'used':''} ${ok?'':'lock'}" data-g="${t[0]}" ${ok?'':'disabled'}>${gelarTag(t[0])}<small>${t[0]===used?'Dipakai':ok?'Pakai':t[0]==='admin'?'Khusus Admin':'Terbuka di Lv '+t[2]}</small></button>`}).join('')}</div><button class="alt no2">Tutup</button></div>`;
+m.innerHTML=`<div class="scroll"><h2>Gelar</h2><div class="titles">${TITLES.filter(t=>t[0]!=='admin'||canUse(me,t)).map(t=>{const ok=canUse(me,t);return`<button class="tile ${t[0]===used?'used':''} ${ok?'':'lock'}" data-g="${t[0]}" ${ok?'':'disabled'}>${gelarTag(t[0])}<small>${t[0]===used?'Dipakai':ok?'Pakai':t[0]==='pengurus'?'Khusus Pengurus':'Terbuka di Lv '+t[2]}</small></button>`}).join('')}</div><button class="alt no2">Tutup</button></div>`;
 app.append(m);
 m.querySelector('.no2').onclick=()=>m.remove();
 m.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{try{await userRef().update({title:b.dataset.g});home()}catch(e){alert(e.message)}});
