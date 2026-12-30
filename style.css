@@ -120,6 +120,9 @@ nav button{flex:1;min-width:0}
 .gw.t2000 .gelar{background-size:300% 100%;padding:4px 22px;font-size:.75rem}
 .gw.t2000 .gelar::before{content:'✦ '}.gw.t2000 .gelar::after{content:' ✦'}
 @keyframes nyala2{50%{filter:drop-shadow(0 0 14px #ff6ad5)}}
+.gw.pengurus{filter:drop-shadow(0 0 6px #ff8a1f);animation:nyala-oranye 1.6s ease-in-out infinite}
+.pengurus .gelar{background:linear-gradient(110deg,#c2480a 35%,#ffd08a 50%,#c2480a 65%) 0 0/250% 100%;animation:kilau 2s linear infinite;text-shadow:0 1px 3px #000a}
+@keyframes nyala-oranye{50%{filter:drop-shadow(0 0 12px #ffad4d)}}
 .tile.lock .gw{filter:grayscale(1) opacity(.5);animation:none}
 .titles .gelar{padding-left:12px;padding-right:12px}
 
