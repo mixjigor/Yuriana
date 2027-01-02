@@ -165,7 +165,21 @@ service cloud.firestore {
   'n5-kanji-tulis-15':10,
   'n5-kanji-tulis-16':10,
   'n5-ujian-4':20,
-  'n5-ujian-5':20
+  'n5-ujian-5':20,
+  'n5-ujian-6':20,
+  // Kosakata dan dokkai
+  'n5-goi-salam-1':20,
+  'n5-goi-goi-2':20,
+  'n5-goi-goi-3':20,
+  'n5-goi-goi-4':20,
+  'n5-goi-goi-5':20,
+  'n5-goi-goi-6':20,
+  'n5-dokkai-baca-1':10,
+  'n5-dokkai-baca-2':6,
+  'n5-dokkai-baca-3':6,
+  'n5-dokkai-baca-4':6,
+  'n5-dokkai-baca-5':6,
+  'n5-dokkai-baca-6':6
 };
         let n = request.resource.data;
         let old = resource.data.best.get(k, 0);
@@ -187,10 +201,20 @@ service cloud.firestore {
         let o = resource.data.get('misi',{});
         return o.get('day','') == request.resource.data.get('misi',{}).get('day','') ? o.get('done',[]) : [];
       }
+      // tanggal WIB menurut jam server, format sama dengan di aplikasi (YYYY-MM-DD)
+      function tanggal(t) {
+        return string(t.year()) + (t.month() < 10 ? '-0' : '-') + string(t.month())
+          + (t.day() < 10 ? '-0' : '-') + string(t.day());
+      }
+      // hanya kemarin atau hari ini (longgar 10 menit kalau jam HP agak cepat)
+      function hariSah(d) {
+        let wib = request.time + duration.value(7, 'h');
+        return d <= tanggal(wib + duration.value(10, 'm')) && d >= tanggal(wib - duration.value(24, 'h'));
+      }
       function misiOk() {
         let n = request.resource.data.get('misi',{});
         let o = resource.data.get('misi',{});
-        return n == o || (n.day >= o.get('day','') && n.done.hasAll(misiLama())
+        return n == o || (hariSah(n.day) && n.day >= o.get('day','') && n.done.hasAll(misiLama())
           && request.resource.data.history != resource.data.history);
       }
       // peti: sekali sehari, hanya kalau 4 misi hari itu selesai; isinya 1 barang ATAU 150-300 koin
